@@ -1,0 +1,1963 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hệ Thống Ôn Tập & Kiểm Tra Trắc Nghiệm Trực Tuyến</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #1e293b;
+    }
+    /* Custom scrollbar cho bảng điều hướng câu hỏi */
+    .palette-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .palette-scroll::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 8px;
+    }
+    .palette-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 8px;
+    }
+    .palette-scroll::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.25s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- HEADER CHÍNH -->
+  <header class="bg-gradient-to-r from-[#8b1e24] via-[#7a181e] to-[#1e293b] text-white shadow-lg sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 cursor-pointer" onclick="goHome()">
+        <div class="w-10 h-10 rounded-xl bg-amber-400/20 border border-amber-300/40 flex items-center justify-center shrink-0">
+          <svg class="w-6 h-6 text-amber-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight leading-snug">ÔN TẬP TRẮC NGHIỆM CHUYÊN ĐỀ</h1>
+          <p class="text-xs text-amber-200/90 hidden sm:block">Hệ thống học tập & kiểm tra kiến thức Nghị quyết, Quy định, Kết luận Trung ương</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Bộ đếm giờ hiển thị khi thi -->
+        <div id="header-timer" class="hidden items-center gap-2 bg-slate-900/70 border border-amber-400/40 px-3 py-1.5 rounded-xl text-amber-300 font-mono font-bold text-sm sm:text-base">
+          <svg class="w-4 h-4 animate-pulse" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span id="timer-display">45:00</span>
+        </div>
+
+        <button id="btn-home" onclick="confirmGoHome()" class="hidden items-center gap-1.5 bg-white/15 hover:bg-white/25 active:bg-white/30 text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-xl transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+          </svg>
+          <span>Trang chủ</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- NỘI DUNG CHÍNH -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- ==================== VIEW 1: DASHBOARD ==================== -->
+    <section id="view-dashboard" class="animate-fade-in space-y-8">
+      <!-- Banner giới thiệu & Nút hành động nhanh -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6 sm:p-8 relative overflow-hidden">
+        <div class="absolute right-0 top-0 w-64 h-64 bg-gradient-to-bl from-red-50 via-amber-50/40 to-transparent rounded-bl-full pointer-events-none"></div>
+        <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div class="space-y-2.5 max-w-2xl">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-red-50 text-[#8b1e24] border border-red-200">
+              Ngân hàng đầy đủ 77 câu hỏi • 6 chuyên đề
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+              Hệ Thống Ôn Tập & Thi Thử Trắc Nghiệm
+            </h2>
+            <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+              Lựa chọn chế độ <strong>Ôn tập từng phần</strong> để xem đáp án đúng/sai ngay lập tức sau mỗi câu, hoặc thử sức với <strong>Đề kiểm tra 50 câu ngẫu nhiên</strong> có tính giờ và xem lại chi tiết lỗi sai.
+            </p>
+          </div>
+
+          <div class="flex flex-col sm:flex-row lg:flex-col xl:flex-row gap-3 shrink-0">
+            <button onclick="startPractice('ALL')" class="inline-flex items-center justify-center gap-2.5 px-5 py-3.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-semibold text-sm sm:text-base shadow-sm transition cursor-pointer">
+              <svg class="w-5 h-5 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+              </svg>
+              <span>Ôn tập tất cả (77 câu)</span>
+            </button>
+
+            <button onclick="startExam()" class="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl bg-gradient-to-r from-[#991b1b] to-[#b91c1c] hover:from-[#7f1d1d] hover:to-[#991b1b] text-white font-bold text-sm sm:text-base shadow-md shadow-red-900/20 transition cursor-pointer">
+              <svg class="w-5 h-5 text-amber-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+              </svg>
+              <span>Kiểm tra thử 50 câu ngẫu nhiên</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Danh sách 6 chuyên đề -->
+      <div>
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-lg sm:text-xl font-bold text-slate-800 flex items-center gap-2">
+            <span class="w-1.5 h-6 rounded-full bg-[#8b1e24]"></span>
+            Danh Sách 6 Chuyên Đề Ôn Tập
+          </h3>
+          <span class="text-xs sm:text-sm font-medium text-slate-500">Tổng cộng: 77 câu hỏi</span>
+        </div>
+
+        <div id="parts-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          <!-- Render bằng JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: PRACTICE & EXAM INTERFACE ==================== -->
+    <section id="view-quiz" class="hidden animate-fade-in">
+      <!-- Thanh thông tin chế độ đang làm -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 mb-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span id="quiz-mode-badge" class="px-2.5 py-0.5 rounded-lg text-xs font-bold uppercase tracking-wider bg-red-100 text-[#8b1e24]">
+              CHẾ ĐỘ ÔN TẬP
+            </span>
+            <span id="quiz-progress-text" class="text-xs sm:text-sm font-semibold text-slate-500">
+              Đã trả lời: 0 / 15 câu
+            </span>
+          </div>
+          <h2 id="quiz-title" class="text-base sm:text-lg font-bold text-slate-900 mt-1">
+            Phần 1: Xây dựng, chỉnh đốn Đảng trong kỷ nguyên mới
+          </h2>
+        </div>
+
+        <div class="flex items-center gap-2.5 shrink-0">
+          <button id="btn-reset-practice" onclick="resetCurrentPractice()" class="hidden items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-300 hover:bg-slate-100 text-slate-700 font-semibold text-xs sm:text-sm transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span>Làm lại phần này</span>
+          </button>
+
+          <button id="btn-submit-exam" onclick="requestSubmitExam()" class="hidden items-center gap-1.5 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow-sm transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+            <span>Nộp bài kiểm tra</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Grid 2 cột: Câu hỏi chính bên trái + Bảng điều hướng bên phải -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Cột trái: Thẻ câu hỏi hiện tại -->
+        <div class="lg:col-span-8 space-y-5">
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-7">
+            <!-- Header câu hỏi -->
+            <div class="flex items-center justify-between gap-2 pb-4 mb-5 border-b border-slate-100">
+              <span id="question-number-label" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-slate-800 text-white font-bold text-sm">
+                Câu 1 / 15
+              </span>
+              <span id="question-part-tag" class="text-xs font-medium text-slate-500 bg-slate-100 px-3 py-1 rounded-lg truncate max-w-[60%]">
+                Phần 1
+              </span>
+            </div>
+
+            <!-- Nội dung câu dẫn -->
+            <div id="question-text" class="text-base sm:text-lg font-bold text-slate-900 leading-relaxed mb-6">
+              <!-- Nội dung câu hỏi -->
+            </div>
+
+            <!-- Danh sách 3 lựa chọn A, B, C -->
+            <div id="options-container" class="space-y-3.5">
+              <!-- Các nút đáp án render bằng JS -->
+            </div>
+
+            <!-- Hộp thông báo phản hồi tức thì (Chỉ dùng trong Practice Mode) -->
+            <div id="practice-feedback" class="hidden mt-6 p-4 rounded-xl border text-sm sm:text-base font-medium flex items-start gap-3">
+              <!-- Icon & thông báo đúng/sai -->
+            </div>
+          </div>
+
+          <!-- Nút điều hướng Trước / Sau -->
+          <div class="flex items-center justify-between gap-3">
+            <button id="btn-prev" onclick="prevQuestion()" class="inline-flex items-center gap-2 px-4 py-3 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 disabled:opacity-40 disabled:pointer-events-none text-slate-700 font-semibold text-sm transition cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+              </svg>
+              <span>Câu trước</span>
+            </button>
+
+            <button id="btn-next" onclick="nextQuestion()" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-900 disabled:opacity-40 disabled:pointer-events-none text-white font-semibold text-sm transition cursor-pointer">
+              <span>Câu tiếp theo</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Cột phải: Bảng điều hướng danh sách câu hỏi (Question Palette) -->
+        <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sticky top-20">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-bold text-slate-800 text-sm sm:text-base">Danh sách câu hỏi</h3>
+            <span id="palette-summary" class="text-xs font-semibold text-slate-500">0/15</span>
+          </div>
+
+          <!-- Chú thích màu sắc -->
+          <div id="palette-legend" class="flex flex-wrap items-center gap-3 text-xs text-slate-600 mb-4 pb-3 border-b border-slate-100">
+            <!-- Render động theo Practice / Exam -->
+          </div>
+
+          <!-- Lưới các ô số thứ tự câu hỏi -->
+          <div id="question-palette" class="grid grid-cols-5 sm:grid-cols-8 lg:grid-cols-5 gap-2 max-h-[340px] overflow-y-auto palette-scroll pr-1">
+            <!-- Các ô số render bằng JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: EXAM RESULT & REVIEW ==================== -->
+    <section id="view-result" class="hidden animate-fade-in space-y-6">
+      <!-- Bảng tổng kết điểm số -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8">
+        <div class="flex flex-col md:flex-row items-center justify-between gap-6 pb-6 border-b border-slate-100">
+          <div class="text-center md:text-left space-y-1.5">
+            <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
+              HOÀN THÀNH BÀI KIỂM TRA
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Kết Quả Bài Thi Thử 50 Câu</h2>
+            <p id="result-time-used" class="text-sm text-slate-500">Thời gian làm bài: --:--</p>
+          </div>
+
+          <div class="flex items-center gap-4">
+            <div class="text-center px-6 py-4 rounded-2xl bg-gradient-to-br from-[#8b1e24] to-[#1e293b] text-white shadow-md">
+              <div class="text-xs uppercase tracking-wider text-amber-200 font-semibold">Điểm hệ 10</div>
+              <div id="result-score-10" class="text-3xl sm:text-4xl font-extrabold text-amber-300 mt-0.5">0.0</div>
+            </div>
+            <div class="text-center px-6 py-4 rounded-2xl bg-slate-100 border border-slate-200">
+              <div class="text-xs uppercase tracking-wider text-slate-500 font-semibold">Tỷ lệ đúng</div>
+              <div id="result-percent" class="text-3xl sm:text-4xl font-extrabold text-slate-800 mt-0.5">0%</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4 thẻ thống kê chi tiết -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-6">
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 text-center">
+            <div class="text-xs font-semibold text-slate-500 uppercase">Tổng số câu</div>
+            <div class="text-2xl font-extrabold text-slate-800 mt-1">50</div>
+          </div>
+          <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-center">
+            <div class="text-xs font-semibold text-emerald-700 uppercase">Số câu đúng</div>
+            <div id="result-correct-count" class="text-2xl font-extrabold text-emerald-700 mt-1">0</div>
+          </div>
+          <div class="p-4 rounded-xl bg-rose-50 border border-rose-200 text-center">
+            <div class="text-xs font-semibold text-rose-700 uppercase">Số câu sai</div>
+            <div id="result-wrong-count" class="text-2xl font-extrabold text-rose-700 mt-1">0</div>
+          </div>
+          <div class="p-4 rounded-xl bg-amber-50 border border-amber-200 text-center">
+            <div class="text-xs font-semibold text-amber-700 uppercase">Chưa trả lời</div>
+            <div id="result-unanswered-count" class="text-2xl font-extrabold text-amber-700 mt-1">0</div>
+          </div>
+        </div>
+
+        <!-- Các nút hành động sau khi nộp -->
+        <div class="mt-6 pt-6 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="setReviewFilter('ALL')" id="filter-btn-ALL" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 text-white transition cursor-pointer">
+              Tất cả (50)
+            </button>
+            <button onclick="setReviewFilter('WRONG')" id="filter-btn-WRONG" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition cursor-pointer">
+              Câu làm sai / Chưa làm (0)
+            </button>
+            <button onclick="setReviewFilter('CORRECT')" id="filter-btn-CORRECT" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition cursor-pointer">
+              Câu làm đúng (0)
+            </button>
+          </div>
+
+          <div class="flex items-center gap-2.5">
+            <button onclick="startExam()" class="px-4 py-2.5 rounded-xl bg-[#8b1e24] hover:bg-[#70161b] text-white text-xs sm:text-sm font-bold transition cursor-pointer">
+              Thi đề 50 câu mới
+            </button>
+            <button onclick="goHome()" class="px-4 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs sm:text-sm font-semibold transition cursor-pointer">
+              Về trang chủ
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Danh sách chi tiết xem lại bài làm -->
+      <div id="review-list" class="space-y-4">
+        <!-- Render từng câu review bằng JS -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL XÁC NHẬN TÙY CHỈNH (Thay thế alert/confirm) -->
+  <div id="custom-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 animate-fade-in">
+      <div class="flex items-start gap-3.5">
+        <div id="modal-icon-bg" class="w-10 h-10 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+        </div>
+        <div class="flex-1">
+          <h3 id="modal-title" class="text-lg font-bold text-slate-900">Xác nhận nộp bài</h3>
+          <p id="modal-message" class="text-sm text-slate-600 mt-1.5 leading-relaxed">
+            Bạn có chắc chắn muốn nộp bài không?
+          </p>
+        </div>
+      </div>
+      <div class="mt-6 flex items-center justify-end gap-2.5">
+        <button id="modal-cancel-btn" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-300 hover:bg-slate-100 text-slate-700 font-semibold text-sm transition cursor-pointer">
+          Tiếp tục làm bài
+        </button>
+        <button id="modal-confirm-btn" class="px-5 py-2 rounded-xl bg-[#8b1e24] hover:bg-[#70161b] text-white font-bold text-sm transition cursor-pointer">
+          Xác nhận
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="bg-white border-t border-slate-200 py-4 mt-12">
+    <div class="max-w-7xl mx-auto px-4 text-center text-xs sm:text-sm text-slate-500">
+      Hệ thống ôn tập trắc nghiệm trực tuyến • Dữ liệu đầy đủ 77 câu hỏi từ 6 chuyên đề tài liệu học tập
+    </div>
+  </footer>
+
+  <!-- ==================== JAVASCRIPT DỮ LIỆU & LOGIC ==================== -->
+  <script>
+    // =========================================================================
+    // 1. THÔNG TIN 6 CHUYÊN ĐỀ / PHẦN CÂU HỎI
+    // =========================================================================
+    const PARTS_INFO = [
+      {
+        id: 1,
+        code: "Phần 1",
+        title: "Xây dựng, chỉnh đốn Đảng trong kỷ nguyên mới",
+        subtitle: "Nhận thức, nội hàm mới về xây dựng Đảng, quyền lực, Nhân dân & kế thừa vận dụng (Câu 1 – 15)",
+        count: 15,
+        pages: "Trang 1 – 5"
+      },
+      {
+        id: 2,
+        code: "Phần 2",
+        title: "Nghị quyết số 29-NQ/TW (15/10/2026)",
+        subtitle: "Tiếp tục đổi mới, hoàn thiện phương thức lãnh đạo, cầm quyền của Đảng trong kỷ nguyên mới",
+        count: 10,
+        pages: "Trang 6 – 8"
+      },
+      {
+        id: 3,
+        code: "Phần 3",
+        title: "Nghị quyết số 30-NQ/TW (15/10/2026)",
+        subtitle: "Tiếp tục xây dựng đội ngũ cán bộ các cấp và đổi mới căn bản, toàn diện công tác cán bộ",
+        count: 12,
+        pages: "Trang 9 – 11"
+      },
+      {
+        id: 4,
+        code: "Phần 4",
+        title: "Quy định số 224-QĐ/TW (14/10/2026)",
+        subtitle: "Quy định về đảng viên tham gia hoạt động đầu tư, kinh doanh",
+        count: 15,
+        pages: "Trang 12 – 15"
+      },
+      {
+        id: 5,
+        code: "Phần 5",
+        title: "Kết luận số 105-KL/TW (15/10/2026)",
+        subtitle: "Thu hút và trọng dụng nhân tài trong các ngành, lĩnh vực mũi nhọn phục vụ phát triển nhanh, bền vững",
+        count: 15,
+        pages: "Trang 16 – 18"
+      },
+      {
+        id: 6,
+        code: "Phần 6",
+        title: "Kết luận số 106-KL/TW (15/10/2026)",
+        subtitle: "Tình hình phát triển KT-XH, thực hiện ngân sách nhà nước năm 2026; kế hoạch năm 2027",
+        count: 10,
+        pages: "Trang 19 – 21"
+      }
+    ];
+
+    // =========================================================================
+    // 2. NGÂN HÀNG ĐẦY ĐỦ 77 CÂU HỎI VÀ ĐÁP ÁN CHÍNH XÁC TỪ PDF
+    // =========================================================================
+    const QUESTIONS_DATA = [
+      // ==================== PHẦN 1: XÂY DỰNG, CHỈNH ĐỐN ĐẢNG (15 CÂU) ====================
+      {
+        id: 1,
+        part: 1,
+        originalNumber: 1,
+        question: "Đặt trong yêu cầu phát triển đất nước ở kỷ nguyên mới, nhận thức nào phản ánh đầy đủ nhất vị trí và yêu cầu đối với công tác xây dựng, chỉnh đốn Đảng?",
+        options: {
+          A: "Đây là nhiệm vụ then chốt, thường xuyên, quyết định thành công của sự nghiệp xây dựng và bảo vệ Tổ quốc trong kỷ nguyên mới.",
+          B: "Đây là nhiệm vụ trọng tâm trong giai đoạn kiện toàn tổ chức bộ máy; kết quả chủ yếu thể hiện ở sự hoàn chỉnh về tổ chức, quy chế và đội ngũ.",
+          C: "Đây là nhiệm vụ tập trung vào phát hiện, xử lý vi phạm và tăng cường kỷ luật, qua đó củng cố sức chiến đấu và giữ vững sự ổn định của tổ chức đảng."
+        },
+        answer: "A"
+      },
+      {
+        id: 2,
+        part: 1,
+        originalNumber: 2,
+        question: "Quan hệ giữa “kiên định” và “đổi mới” được thể hiện như thế nào trong tư duy chỉ đạo của Nghị quyết?",
+        options: {
+          A: "Kiên định mục tiêu và nguyên tắc là nền tảng; đổi mới chỉ cần đặt ra ở cách tổ chức thực hiện, không nhất thiết phát triển nhận thức và lý luận.",
+          B: "Đổi mới phải đi trước để đáp ứng thực tiễn; khi yêu cầu phát triển thay đổi có thể chủ động điều chỉnh các nguyên tắc nền tảng.",
+          C: "Kiên định và vận dụng, phát triển sáng tạo chủ nghĩa Mác-Lênin, tư tưởng Hồ Chí Minh, lý luận về đường lối đổi mới, mục tiêu độc lập dân tộc và chủ nghĩa xã hội, các nguyên tắc tổ chức, hoạt động của Đảng. Trên nền tảng đó, không ngừng đổi mới tư duy, phát triển lý luận, tổng kết thực tiễn, nâng cao năng lực dự báo và kiến tạo tầm nhìn dài hạn."
+        },
+        answer: "C"
+      },
+      {
+        id: 3,
+        part: 1,
+        originalNumber: 3,
+        question: "Điểm cốt lõi nào thể hiện hiệu quả xử lý vi phạm, không để vi phạm tương tự tái diễn?",
+        options: {
+          A: "Tiếp tục tăng mức xử lý kỷ luật đối với các trường hợp trực tiếp vi phạm, coi tính nghiêm minh của xử lý là kết quả khắc phục chủ yếu.",
+          B: "Chuyển mạnh từ phát hiện, xử lý khi vi phạm sang chủ động nhận diện, cảnh báo, phòng ngừa từ sớm, từ xa, từ gốc; kết hợp xử lý nghiêm vi phạm với loại bỏ nguyên nhân, điều kiện phát sinh và ngăn ngừa tái diễn.",
+          C: "Tập trung giáo dục, nhắc nhở và hoàn thiện hồ sơ kiểm điểm; chuyển việc theo dõi các nguy cơ tái diễn sang các kỳ kiểm tra tiếp theo."
+        },
+        answer: "B"
+      },
+      {
+        id: 4,
+        part: 1,
+        originalNumber: 4,
+        question: "Đâu là điểm nâng tầm cốt lõi của yêu cầu “tự đổi mới, tự chỉnh đốn, tự hoàn thiện” đối với một đảng cầm quyền?",
+        options: {
+          A: "Tăng tần suất kiểm điểm, đánh giá và sơ kết để các cấp ủy sớm nhận diện và khắc phục khuyết điểm.",
+          B: "Tăng cường sự giám sát từ cơ quan cấp trên và các chủ thể bên ngoài để kịp thời phát hiện sai phạm.",
+          C: "Tạo chuyển biến sâu sắc về nhận thức và hành động trong toàn Đảng và hệ thống chính trị về xây dựng, chỉnh đốn Đảng là quy luật phát triển, nhu cầu tự thân, thường xuyên của Đảng."
+        },
+        answer: "C"
+      },
+      {
+        id: 5,
+        part: 1,
+        originalNumber: 5,
+        question: "Thước đo nào cho thấy rõ nhất công tác xây dựng, chỉnh đốn Đảng thực sự góp phần nâng cao năng lực lãnh đạo, cầm quyền?",
+        options: {
+          A: "Số lượng nghị quyết, chủ trương, chương trình, kế hoạch được ban hành và mức độ hoàn thành quy trình triển khai.",
+          B: "Chất lượng chủ trương, quyết sách, năng lực và hiệu quả tổ chức thực hiện, kết quả phát triển của đất nước.",
+          C: "Kết quả tăng trưởng và các chỉ tiêu kinh tế - xã hội, không cần gắn riêng với chất lượng quyết sách, trách nhiệm và tiến độ tổ chức thực hiện."
+        },
+        answer: "B"
+      },
+      {
+        id: 6,
+        part: 1,
+        originalNumber: 6,
+        question: "Phương án nào thể hiện đúng nhất bước phát triển trong việc xây dựng Đảng “thật sự là đạo đức, là văn minh” theo Nghị quyết?",
+        options: {
+          A: "Chuyển các giá trị vì nước, vì dân, cần, kiệm, liêm chính, chí công vô tư, trung thực, nêu gương từ yêu cầu tu dưỡng, rèn luyện thành chuẩn mực bắt buộc trong ứng xử, ra quyết định, sử dụng quyền lực và kỷ luật thực thi công vụ.",
+          B: "Đặt trọng tâm vào giáo dục, tự giác tu dưỡng và các phong trào nêu gương; các chuẩn mực về hành vi, quyết định và sử dụng quyền lực sẽ hình thành từ quá trình rèn luyện.",
+          C: "Xây dựng hệ thống văn hóa lãnh đạo, văn hóa cầm quyền, văn hóa quản lý và văn hóa liêm chính như bốn thành tố độc lập ngang nhau; đánh giá chủ yếu qua việc tuân thủ quy tắc ứng xử."
+        },
+        answer: "A"
+      },
+      {
+        id: 7,
+        part: 1,
+        originalNumber: 7,
+        question: "Theo Nghị quyết, khi phân cấp nhiệm vụ cho cấp sát việc, sát dân, phương án nào bảo đảm đồng bộ nhất giữa trao quyền và trách nhiệm?",
+        options: {
+          A: "Giao rõ nhiệm vụ, tăng nguồn lực nhưng vẫn yêu cầu cấp dưới xin ý kiến cấp trên trước các quyết định thuộc thẩm quyền để giảm rủi ro.",
+          B: "Trao quyền quyết định và yêu cầu cấp dưới tự chịu trách nhiệm; hoạt động kiểm tra, giám sát chủ yếu tiến hành sau khi phát sinh khó khăn, sai phạm.",
+          C: "Trao đủ thẩm quyền, nguồn lực và trách nhiệm giải trình; cấp trên tập trung định hướng, tiêu chuẩn, kiểm tra, giám sát, cấp dưới chủ động quyết định và chịu trách nhiệm theo thẩm quyền. Kiểm soát quyền lực xuyên suốt từ giao quyền, thực hiện quyền đến kiểm tra, giám sát."
+        },
+        answer: "C"
+      },
+      {
+        id: 8,
+        part: 1,
+        originalNumber: 8,
+        question: "Theo quan điểm “Dân là gốc”, đâu là cách hiểu đầy đủ nhất về cơ sở tạo dựng và kiểm chứng uy tín của Đảng?",
+        options: {
+          A: "Đề cao sự đồng thuận của Nhân dân trong quá trình góp ý chủ trương, quyết sách; kết quả được đánh giá chủ yếu qua mức độ tham gia và ủng hộ.",
+          B: "Xây dựng Đảng phải vì Nhân dân, dựa vào Nhân dân và chịu sự giám sát của Nhân dân. Lấy chất lượng cuộc sống, sự đồng thuận và niềm tin của Nhân dân làm thước đo.",
+          C: "Lấy sự hài lòng của Nhân dân làm thước đo; việc góp ý, giám sát và giải quyết kiến nghị trước hết do các cơ quan chuyên trách đảm nhận."
+        },
+        answer: "B"
+      },
+      {
+        id: 9,
+        part: 1,
+        originalNumber: 9,
+        question: "Việc khuyến khích, bảo vệ cán bộ dám nghĩ, dám làm, dám chịu trách nhiệm vì lợi ích chung phải tuân theo nguyên tắc nào?",
+        options: {
+          A: "Phân biệt sai phạm do vụ lợi, cố ý làm trái với rủi ro phát sinh trong đổi mới sáng tạo; việc bảo vệ phải căn cứ động cơ trong sáng, vì lợi ích chung, đúng thẩm quyền và có kiểm soát, không bao che hoặc miễn trừ trách nhiệm.",
+          B: "Ưu tiên bảo vệ người có sáng kiến và có động cơ tích cực; chỉ xem xét trách nhiệm khi chứng minh được mục đích vụ lợi.",
+          C: "Chỉ bảo vệ các quyết định sáng tạo đã đạt kết quả dự kiến; trường hợp chưa đạt kết quả phải xử lý trách nhiệm như các vi phạm thông thường."
+        },
+        answer: "A"
+      },
+      {
+        id: 10,
+        part: 1,
+        originalNumber: 10,
+        question: "Vai trò của công nghệ số, dữ liệu và trí tuệ nhân tạo trong xây dựng Đảng văn minh thể hiện như thế nào?",
+        options: {
+          A: "Chuẩn hóa các chỉ số và tự động hóa việc chấm điểm để hạn chế tối đa phán đoán, trách nhiệm của các chủ thể có thẩm quyền.",
+          B: "Ưu tiên hoàn thiện hồ sơ, dữ liệu điện tử và báo cáo định lượng; sử dụng kết quả trên nền tảng số làm căn cứ quyết định cuối cùng.",
+          C: "Là thành tố quan trọng trong “tổ chức bộ máy khoa học, tinh gọn, vận hành thông suốt”."
+        },
+        answer: "C"
+      },
+      {
+        id: 11,
+        part: 1,
+        originalNumber: 11,
+        question: "Khi nhìn lại các nghị quyết Trung ương 4 khóa XI, khóa XII, Kết luận Trung ương 4 khóa XIII và định hướng của nghị quyết Trung ương 4 khóa XIV, cách khái quát nào phản ánh đúng nhất mạch kế thừa và phát triển?",
+        options: {
+          A: "Tiếp tục coi kiểm điểm, xem xét, xử lý vi phạm là nội dung bao trùm; nâng hiệu quả xây dựng Đảng chủ yếu bằng tăng cường kỷ luật và chế tài.",
+          B: "Yêu cầu xây dựng, chỉnh đốn nghiêm minh, kết hợp ngày càng chặt chẽ “xây” và “chống”; giữa giáo dục, rèn luyện với giữ nghiêm kỷ luật, kỷ cương và kiểm soát quyền lực; chuyển mạnh từ xử lý vi phạm sang chủ động phòng ngừa, cảnh báo từ sớm, từ xa.",
+          C: "Chuyển trọng tâm từ xây dựng tổ chức đảng, đảng viên sang đổi mới quản lý nhà nước, coi cải cách hành chính là nội dung thay thế cơ bản cho xây dựng Đảng."
+        },
+        answer: "B"
+      },
+      {
+        id: 12,
+        part: 1,
+        originalNumber: 12,
+        question: "Từ yêu cầu “cán bộ là nhân tố quyết định”, “công tác cán bộ là then chốt của then chốt”, trách nhiệm của người đứng đầu cần được hiểu thế nào?",
+        options: {
+          A: "Chịu trách nhiệm cả về kết quả công tác và chất lượng tổ chức, đội ngũ, đoàn kết nội bộ và khả năng phát huy trí tuệ tập thể.",
+          B: "Tập trung chịu trách nhiệm về việc phân công, kiểm tra và hoàn thành nhiệm vụ; chất lượng đội ngũ và nguồn kế cận do cấp có thẩm quyền về công tác cán bộ quyết định.",
+          C: "Chịu trách nhiệm về chỉ tiêu của cơ quan, đơn vị; những quyết định đã được tập thể thông qua thì chỉ xem xét trách nhiệm chung của tập thể."
+        },
+        answer: "A"
+      },
+      {
+        id: 13,
+        part: 1,
+        originalNumber: 13,
+        question: "Một chi bộ sinh hoạt đủ kỳ, có đông đảng viên phát biểu nhưng ít vấn đề được giải quyết và khuyết điểm thường lặp lại. Theo Nghị quyết, tiêu chí nào cần được coi trọng để tạo chuyển biến thực chất?",
+        options: {
+          A: "Bảo đảm đủ nội dung, thời lượng, tỉ lệ tham gia và chất lượng biên bản sinh hoạt, coi đó là điều kiện tiên quyết đánh giá chi bộ.",
+          B: "Tăng thời gian trao đổi, giáo dục chính trị, tư tưởng để nâng cao đồng thuận; các vấn đề khó tiếp tục nghiên cứu, chưa cần xác định trách nhiệm ngay.",
+          C: "Sinh hoạt phải thiết thực, dân chủ, có trọng tâm, bám sát nhiệm vụ chính trị; mọi vấn đề phải được thảo luận và đi đến kết luận, phân công, thời hạn và kiểm tra kết quả."
+        },
+        answer: "C"
+      },
+      {
+        id: 14,
+        part: 1,
+        originalNumber: 14,
+        question: "Điểm mới cần nhận thức đầy đủ về chế độ trách nhiệm thực chất là gì?",
+        options: {
+          A: "Tăng số đợt kiểm tra của cấp trên, tập trung vào các hành vi lạm quyền, vụ lợi và sử dụng sai nguồn lực đã được phát hiện.",
+          B: "Phân định rõ trách nhiệm của tập thể, cá nhân, người đứng đầu, cơ quan tham mưu, người đề xuất, người quyết định, người tổ chức thực hiện và người kiểm tra, giám sát, theo nguyên tắc quyền hạn đến đâu, trách nhiệm đến đó.",
+          C: "Để hạn chế rủi ro, cấp trên giữ quyền quyết định cuối cùng đối với phần lớn vấn đề mới, khó; cấp dưới tập trung tổ chức thực hiện."
+        },
+        answer: "B"
+      },
+      {
+        id: 15,
+        part: 1,
+        originalNumber: 15,
+        question: "Một chủ trương được đánh giá là đúng nhưng triển khai chậm, không tạo chuyển biến rõ. Theo tinh thần đổi mới của Nghị quyết, khâu nào phải được thay đổi căn bản?",
+        options: {
+          A: "Quản trị xuyên suốt từ xác định vấn đề, chuẩn bị quyết sách, thể chế hóa đến giao người, thẩm quyền, nguồn lực, tổ chức thực hiện, kiểm tra, phản hồi, điều chỉnh; đo kết quả và quy trách nhiệm đến cùng.",
+          B: "Tăng cường quán triệt, tuyên truyền và ban hành văn bản hướng dẫn kịp thời, đồng thời giao cấp dưới chủ động lựa chọn biện pháp thực hiện.",
+          C: "Tổ chức thêm các đợt kiểm tra cuối kỳ, tổng hợp kết quả và rút kinh nghiệm để hoàn thiện việc ban hành nghị quyết ở nhiệm kỳ sau."
+        },
+        answer: "A"
+      },
+
+      // ==================== PHẦN 2: NGHỊ QUYẾT SỐ 29-NQ/TW (10 CÂU) ====================
+      {
+        id: 16,
+        part: 2,
+        originalNumber: 1,
+        question: "Theo Nghị quyết, Đảng thực hiện phương thức lãnh đạo chủ yếu bằng những phương thức nào?",
+        options: {
+          A: "Bằng hoạt động quản lý hành chính, điều hành trực tiếp và quyết định thay các cơ quan nhà nước.",
+          B: "Bằng Cương lĩnh, đường lối, chủ trương, định hướng chiến lược; công tác tư tưởng, tuyên truyền, vận động; công tác tổ chức, cán bộ; kiểm tra, giám sát, kiểm soát quyền lực; vai trò tiên phong, gương mẫu của cán bộ, đảng viên.",
+          C: "Chủ yếu bằng việc phân bổ nguồn lực, ban hành pháp luật và trực tiếp tổ chức thực hiện mọi nhiệm vụ phát triển kinh tế - xã hội."
+        },
+        answer: "B"
+      },
+      {
+        id: 17,
+        part: 2,
+        originalNumber: 2,
+        question: "Quan điểm của Nghị quyết về mối quan hệ giữa quyền lãnh đạo và trách nhiệm chính trị được xác định như thế nào?",
+        options: {
+          A: "Quyền lãnh đạo thuộc về tập thể; cá nhân chỉ chịu trách nhiệm chính trị khi có vi phạm pháp luật.",
+          B: "Cấp trên chịu trách nhiệm thay cho cấp dưới đối với mọi nhiệm vụ đã phân cấp, phân quyền.",
+          C: "Quyền lãnh đạo gắn với trách nhiệm chính trị; thẩm quyền đến đâu, trách nhiệm đến đó."
+        },
+        answer: "C"
+      },
+      {
+        id: 18,
+        part: 2,
+        originalNumber: 3,
+        question: "Nội dung nào sau đây được Nghị quyết xác định là thước đo hiệu quả lãnh đạo, cầm quyền?",
+        options: {
+          A: "Chất lượng quyết sách, kết quả thực hiện, sự phát triển của đất nước và sự hài lòng của Nhân dân.",
+          B: "Số lượng văn bản, nghị quyết được ban hành và số cuộc họp được tổ chức trong từng năm.",
+          C: "Mức độ phân cấp, phân quyền và số lượng nhiệm vụ được giao cho cấp dưới."
+        },
+        answer: "A"
+      },
+      {
+        id: 19,
+        part: 2,
+        originalNumber: 4,
+        question: "Mục tiêu tổng quát về đổi mới phương thức lãnh đạo, cầm quyền của Đảng được Nghị quyết xác định theo hướng nào?",
+        options: {
+          A: "Tập trung thống nhất mọi hoạt động quản lý, điều hành vào cấp ủy để bảo đảm sự lãnh đạo toàn diện.",
+          B: "Khoa học, dân chủ, pháp quyền, hiện đại, vì lợi ích quốc gia - dân tộc và vì Nhân dân.",
+          C: "Ưu tiên hoàn thiện tổ chức bộ máy trước, việc đổi mới phương thức lãnh đạo được thực hiện sau khi bộ máy ổn định."
+        },
+        answer: "B"
+      },
+      {
+        id: 20,
+        part: 2,
+        originalNumber: 5,
+        question: "Đến năm 2045, Nghị quyết đặt ra yêu cầu chủ yếu nào đối với phương thức lãnh đạo, cầm quyền của Đảng?",
+        options: {
+          A: "Hoàn thành việc phân cấp toàn bộ thẩm quyền của Trung ương cho địa phương và cơ sở.",
+          B: "Tập trung chuẩn hóa quy trình nội bộ, lấy số lượng văn bản ban hành làm tiêu chí đánh giá chủ yếu.",
+          C: "Thực sự khoa học, dân chủ, pháp quyền, hiện đại, thích ứng cao, phù hợp với yêu cầu quản trị quốc gia hiện đại, gắn với mục tiêu trở thành nước phát triển, thu nhập cao theo định hướng xã hội chủ nghĩa."
+        },
+        answer: "C"
+      },
+      {
+        id: 21,
+        part: 2,
+        originalNumber: 6,
+        question: "Việc vận hành thực chất cơ chế “Đảng lãnh đạo, Nhà nước quản lý, Nhân dân làm chủ” đòi hỏi điều gì?",
+        options: {
+          A: "Đảng xác định đường lối, định hướng chiến lược, quyết định vấn đề lớn theo thẩm quyền; Nhà nước kịp thời thể chế hóa, quản lý, điều hành, kiến tạo phát triển; Nhân dân thực hiện quyền làm chủ, tham gia xây dựng Đảng, xây dựng Nhà nước, giám sát hoạt động của hệ thống chính trị và thụ hưởng thành quả phát triển.",
+          B: "Đảng trực tiếp thực hiện các công việc quản lý, điều hành; Nhà nước chủ yếu làm nhiệm vụ tham mưu và báo cáo.",
+          C: "Mặt trận Tổ quốc Việt Nam thay cơ quan nhà nước tổ chức thực hiện chính sách và giải quyết công việc hành chính cho Nhân dân."
+        },
+        answer: "A"
+      },
+      {
+        id: 22,
+        part: 2,
+        originalNumber: 7,
+        question: "Theo Nghị quyết, mỗi quyết sách phải xác định rõ những nội dung chủ yếu nào?",
+        options: {
+          A: "Chủ yếu xác định cơ quan chủ trì và thời điểm báo cáo; các nội dung còn lại được bổ sung trong quá trình thực hiện.",
+          B: "Mục tiêu cuối cùng, chủ thể thực hiện, trách nhiệm, nguồn lực, thời hạn, sản phẩm.",
+          C: "Chỉ cần xác định mục tiêu và tiến độ; chủ thể thực hiện được lựa chọn sau khi quyết sách được ban hành."
+        },
+        answer: "B"
+      },
+      {
+        id: 23,
+        part: 2,
+        originalNumber: 8,
+        question: "Nguyên tắc phân cấp, phân quyền được Nghị quyết xác định như thế nào?",
+        options: {
+          A: "Phân cấp càng nhiều càng tốt, không cần gắn với điều kiện nguồn lực và cơ chế kiểm soát.",
+          B: "Cấp dưới thực hiện nhiệm vụ nhưng phải xin ý kiến cấp trên trước khi quyết định mọi vấn đề đã được phân cấp.",
+          C: "Phân cấp, phân quyền phải bảo đảm rõ ràng, thực chất, gắn với trách nhiệm, nguồn lực, hậu kiểm và kiểm soát quyền lực."
+        },
+        answer: "C"
+      },
+      {
+        id: 24,
+        part: 2,
+        originalNumber: 9,
+        question: "Nghị quyết yêu cầu kiểm soát quyền lực được giao bằng những phương thức nào?",
+        options: {
+          A: "Bằng thể chế, quy chế, quy trình, dữ liệu, công khai, minh bạch và trách nhiệm giải trình; kiểm soát cả hành vi lạm quyền, vượt quyền và tình trạng né, không tránh thực hiện đầy đủ thẩm quyền, trách nhiệm.",
+          B: "Chủ yếu bằng kiểm tra định kỳ sau khi nhiệm vụ đã kết thúc, hạn chế kiểm tra trong quá trình thực hiện.",
+          C: "Tập trung kiểm soát cán bộ cấp dưới, không đặt ra yêu cầu kiểm soát đối với cơ quan tham mưu và người đứng đầu."
+        },
+        answer: "A"
+      },
+      {
+        id: 25,
+        part: 2,
+        originalNumber: 10,
+        question: "Nghị quyết xác định vai trò của trí tuệ nhân tạo, công nghệ mới trong lãnh đạo, chỉ đạo như thế nào?",
+        options: {
+          A: "Có thể thay thế quyết định chính trị khi hệ thống dữ liệu đã đầy đủ và được liên thông.",
+          B: "Hỗ trợ tham mưu, phân tích, dự báo, theo dõi tiến độ; không thay thế thẩm quyền, trách nhiệm quyết định của tổ chức, cá nhân.",
+          C: "Chỉ sử dụng trong công tác thống kê, lưu trữ; không áp dụng cho kiểm tra, giám sát và cảnh báo sớm."
+        },
+        answer: "B"
+      },
+
+      // ==================== PHẦN 3: NGHỊ QUYẾT SỐ 30-NQ/TW (12 CÂU) ====================
+      {
+        id: 26,
+        part: 3,
+        originalNumber: 1,
+        question: "Theo Nghị quyết, việc đổi mới nội dung đánh giá cán bộ phải bảo đảm nguyên tắc nào?",
+        options: {
+          A: "Phẩm chất chính trị, tư tưởng, đạo đức, liêm chính, kỷ luật.",
+          B: "Năng lực thực tiễn, sản phẩm, kết quả, hiệu quả, mức độ cống hiến.",
+          C: "Bảo đảm toàn diện, thực chất về phẩm chất chính trị, tư tưởng, đạo đức, liêm chính, kỷ luật; năng lực thực tiễn, sản phẩm, kết quả, hiệu quả, mức độ cống hiến, uy tín trong tổ chức và trước Nhân dân."
+        },
+        answer: "C"
+      },
+      {
+        id: 27,
+        part: 3,
+        originalNumber: 2,
+        question: "Hai cán bộ cùng nhóm chức danh, cùng được giao một loại nhiệm vụ, nhưng một người công tác ở địa bàn thuận lợi, nguồn lực dồi dào; một người ở địa bàn khó khăn, nguồn lực hạn chế. Theo Nghị quyết, phương thức đánh giá phải:",
+        options: {
+          A: "Áp dụng thống nhất một bộ tiêu chí và một thang điểm chung để bảo đảm công bằng, khách quan.",
+          B: "Đặt kết quả trong tương quan với thẩm quyền, nguồn lực, điều kiện, hoàn cảnh và độ khó của nhiệm vụ.",
+          C: "Lấy mức độ hoàn thành chỉ tiêu đã đăng ký từ đầu năm làm căn cứ chủ yếu."
+        },
+        answer: "B"
+      },
+      {
+        id: 28,
+        part: 3,
+        originalNumber: 3,
+        question: "Về hoàn thiện đồng bộ chức danh, nhiệm vụ, vị trí việc làm, Nghị quyết yêu cầu phải bảo đảm đồng thời hai mặt nào?",
+        options: {
+          A: "Cơ cấu chức danh và tiêu chuẩn cán bộ. Không vì cơ cấu mà hạ thấp tiêu chuẩn; không đặt ra tiêu chuẩn hình thức làm thu hẹp nguồn cán bộ.",
+          B: "Không hạ thấp tiêu chuẩn về bằng cấp, đồng thời nâng cao tiêu chuẩn về kinh nghiệm thực tiễn.",
+          C: "Bảo đảm tiêu chuẩn chung của Đảng, đồng thời cho phép mỗi cấp ủy quy định thêm tiêu chuẩn riêng phù hợp đặc thù."
+        },
+        answer: "A"
+      },
+      {
+        id: 29,
+        part: 3,
+        originalNumber: 4,
+        question: "Nghị quyết xác định quan hệ giữa tiêu chuẩn chức danh với năng lực thực tiễn, kết quả thực hiện nhiệm vụ trong việc đánh giá mức độ phù hợp của cán bộ với vị trí như thế nào?",
+        options: {
+          A: "Tiêu chuẩn chức danh và năng lực thực tiễn là hai căn cứ ngang nhau, bổ sung cho nhau.",
+          B: "Tiêu chuẩn là điều kiện cần; năng lực thực tiễn, kết quả thực hiện nhiệm vụ, khả năng đáp ứng yêu cầu vị trí là căn cứ quan trọng để đánh giá mức độ phù hợp.",
+          C: "Năng lực thực tiễn là điều kiện cần; tiêu chuẩn chức danh là căn cứ quyết định khi lựa chọn nhân sự."
+        },
+        answer: "B"
+      },
+      {
+        id: 30,
+        part: 3,
+        originalNumber: 5,
+        question: "Nghị quyết xác định chỉ tiêu đến năm 2030, việc xây dựng đội ngũ cán bộ cần đạt là gì?",
+        options: {
+          A: "Tỷ lệ cán bộ hoàn thành xuất sắc nhiệm vụ và tỷ lệ cán bộ đạt chuẩn chức danh.",
+          B: "Mức độ hoàn thành các chỉ tiêu về cơ cấu cán bộ trẻ, cán bộ nữ, cán bộ là người dân tộc thiểu số.",
+          C: "Bảo đảm cơ cấu cán bộ hợp lý; tiếp tục nâng tỷ lệ cán bộ trẻ, cán bộ nữ, cán bộ là người dân tộc thiểu số, chuyên gia, nhà khoa học, nhân tài phù hợp với mô hình tổ chức chính quyền địa phương 2 cấp."
+        },
+        answer: "C"
+      },
+      {
+        id: 31,
+        part: 3,
+        originalNumber: 6,
+        question: "Điểm mới của Nghị quyết về phương thức huy động, sử dụng nhân tài là gì?",
+        options: {
+          A: "Xuất phát từ yêu cầu nhiệm vụ, những vấn đề lớn, khó, chiến lược của đất nước; gắn việc sử dụng người tài với nhiệm vụ xứng tầm, thẩm quyền, nguồn lực, sản phẩm và giá trị cống hiến.",
+          B: "Cho phép tuyển dụng không qua thi tuyển đối với người có học vị tiến sĩ và chuyên gia đầu ngành.",
+          C: "Mở rộng chỉ tiêu biên chế cho các lĩnh vực khoa học, công nghệ, đổi mới sáng tạo và chuyển đổi số."
+        },
+        answer: "A"
+      },
+      {
+        id: 32,
+        part: 3,
+        originalNumber: 7,
+        question: "Việc bố trí cán bộ phải bảo đảm yêu cầu gì?",
+        options: {
+          A: "Căn cứ yêu cầu thực tế để xác định.",
+          B: "Bảo đảm cơ cấu hợp lý, năng lực và sở trường, đúng người, đúng việc.",
+          C: "Thực hiện theo quy trình và báo cáo cấp có thẩm quyền."
+        },
+        answer: "B"
+      },
+      {
+        id: 33,
+        part: 3,
+        originalNumber: 8,
+        question: "Nghị quyết yêu cầu phân định rõ hai loại chính sách nào đối với cán bộ?",
+        options: {
+          A: "Chính sách tiền lương theo ngạch, bậc với chính sách tiền thưởng theo kết quả công việc.",
+          B: "Chính sách đối với cán bộ lãnh đạo, quản lý với chính sách đối với chuyên gia, cán bộ chuyên môn sâu.",
+          C: "Chính sách đãi ngộ theo kết quả, cống hiến với chính sách hỗ trợ do điều kiện công tác khó khăn, nguy hiểm, rủi ro."
+        },
+        answer: "C"
+      },
+      {
+        id: 34,
+        part: 3,
+        originalNumber: 9,
+        question: "Theo Nghị quyết, thước đo chất lượng tham mưu của cơ quan làm công tác tổ chức, cán bộ là gì?",
+        options: {
+          A: "Chất lượng đội ngũ và chất lượng quyết định cán bộ.",
+          B: "Số lượng và tiến độ các đề án, văn bản được tham mưu ban hành đúng hạn.",
+          C: "Mức độ chặt chẽ, chính xác của hồ sơ và quy trình nhân sự do cơ quan thẩm định."
+        },
+        answer: "A"
+      },
+      {
+        id: 35,
+        part: 3,
+        originalNumber: 10,
+        question: "Sau khi đã phân cấp, phân quyền trong công tác cán bộ, trách nhiệm của cấp trên được Nghị quyết xác định là gì?",
+        options: {
+          A: "Thẩm định lại hồ sơ nhân sự trước khi cấp dưới ban hành quyết định.",
+          B: "Không làm thay việc đã phân cấp; tập trung kiểm tra, giám sát, hậu kiểm và cảnh báo rủi ro.",
+          C: "Cho ý kiến bằng văn bản đối với những trường hợp nhân sự quan trọng thuộc thẩm quyền cấp dưới."
+        },
+        answer: "B"
+      },
+      {
+        id: 36,
+        part: 3,
+        originalNumber: 11,
+        question: "Đột phá về tạo nguồn của Nghị quyết chuyển công tác quy hoạch cán bộ theo hướng nào?",
+        options: {
+          A: "Từ quy hoạch khép kín theo chức danh sang chủ động chuẩn bị đội ngũ cho các nhiệm vụ và năng lực chiến lược của tương lai.",
+          B: "Từ quy hoạch theo nhiệm kỳ sang quy hoạch dài hạn 10 năm cho từng chức danh lãnh đạo, quản lý.",
+          C: "Từ quy hoạch do tập thể cấp ủy quyết định sang quy hoạch do người đứng đầu giới thiệu và chịu trách nhiệm."
+        },
+        answer: "A"
+      },
+      {
+        id: 37,
+        part: 3,
+        originalNumber: 12,
+        question: "Chỉ tiêu đến năm 2030 về nguồn kế cận đối với vị trí lãnh đạo, quản lý cấp chiến lược và người đứng đầu các cấp là gì?",
+        options: {
+          A: "100% vị trí có nguồn quy hoạch với hệ số từ 1,5 đến 2 lần số lượng cấp ủy viên đương nhiệm.",
+          B: "Ít nhất 80% vị trí có nguồn kế cận tại chỗ, 20% còn lại chuẩn bị nguồn từ nơi khác điều động đến.",
+          C: "100% vị trí có nguồn kế cận được chuẩn bị nhiều lớp, có ít nhất 2 phương án gắn với kế hoạch phát hiện, đào tạo, bồi dưỡng, rèn luyện, thử thách và kiểm chứng qua thực tiễn."
+        },
+        answer: "C"
+      },
+
+      // ==================== PHẦN 4: QUY ĐỊNH SỐ 224-QĐ/TW (15 CÂU) ====================
+      {
+        id: 38,
+        part: 4,
+        originalNumber: 1,
+        question: "Nhận định nào dưới đây phản ánh đúng phạm vi điều chỉnh của Quy định số 224-QĐ/TW về đảng viên tham gia hoạt động đầu tư kinh doanh?",
+        options: {
+          A: "Chỉ quy định quyền sở hữu tài sản của đảng viên ngoài khu vực công.",
+          B: "Chỉ quy định thủ tục kê khai và xin chấp thuận trước khi đảng viên đầu tư kinh doanh.",
+          C: "Quy định về chủ trương, nguyên tắc, giới hạn, quyền, trách nhiệm và kiểm soát xung đột lợi ích đối với đảng viên tham gia hoạt động đầu tư kinh doanh."
+        },
+        answer: "C"
+      },
+      {
+        id: 39,
+        part: 4,
+        originalNumber: 2,
+        question: "Quy định số 224-QĐ/TW điều chỉnh việc tham gia hoạt động đầu tư kinh doanh đối với nhóm đảng viên nào?",
+        options: {
+          A: "Đảng viên trong và ngoài khu vực công, với quyền và giới hạn tương ứng theo chức danh, vị trí, nhiệm vụ.",
+          B: "Chỉ đảng viên là viên chức.",
+          C: "Chỉ đảng viên ngoài khu vực công."
+        },
+        answer: "A"
+      },
+      {
+        id: 40,
+        part: 4,
+        originalNumber: 3,
+        question: "Theo Quy định số 224-QĐ/TW, hoạt động đầu tư kinh doanh của đảng viên được phân thành những nhóm nào?",
+        options: {
+          A: "Hoạt động chuyên môn và khai thác tài sản tạo thu nhập; đầu tư kinh doanh nhưng không đầu tư thành lập tổ chức kinh tế và không chi phối, quản lý, điều hành.",
+          B: "Đầu tư kinh doanh có đầu tư thành lập tổ chức kinh tế hoặc có chi phối nhưng không quản lý, điều hành; đầu tư kinh doanh có tham gia quản lý, điều hành, kể cả trường hợp có đầu tư thành lập tổ chức kinh tế hoặc có chi phối.",
+          C: "Cả A và B."
+        },
+        answer: "C"
+      },
+      {
+        id: 41,
+        part: 4,
+        originalNumber: 4,
+        question: "Theo Quy định số 224-QĐ/TW, nhận định nào phản ánh đầy đủ nguyên tắc áp dụng quyền, giới hạn và kiểm soát xung đột lợi ích?",
+        options: {
+          A: "Áp dụng theo chức danh, vị trí công tác, chức trách, nhiệm vụ được giao; đảng viên giữ nhiều chức danh, thực hiện nhiều nhiệm vụ hoặc thuộc nhiều nhóm đối tượng phải tuân thủ giới hạn tương ứng với từng chức danh, nhiệm vụ, nhóm đối tượng.",
+          B: "Chỉ áp dụng theo chức danh cao nhất mà đảng viên đang giữ.",
+          C: "Chỉ áp dụng theo nơi đảng viên sinh hoạt đảng, không xét nhiệm vụ thực tế."
+        },
+        answer: "A"
+      },
+      {
+        id: 42,
+        part: 4,
+        originalNumber: 5,
+        question: "Theo Quy định số 224-QĐ/TW, nhận định nào đúng đối với đảng viên ngoài khu vực công khi được giao thực hiện nhiệm vụ công?",
+        options: {
+          A: "Phải xin chấp thuận của tổ chức đảng trước mọi khoản đầu tư kinh doanh hợp pháp.",
+          B: "Không được lợi dụng tư cách đảng viên, chức vụ trong Đảng hoặc quan hệ với người có thẩm quyền để tạo lợi thế bất bình đẳng, tác động trái quy định, phục vụ lợi ích riêng, lợi ích nhóm; không được xử lý công việc, nhiệm vụ có xung đột lợi ích chưa được kiểm soát hoặc làm ảnh hưởng tiêu cực đến việc thực hiện nhiệm vụ công được giao.",
+          C: "Được tự mình tiếp tục xử lý công việc có xung đột lợi ích chưa được kiểm soát."
+        },
+        answer: "B"
+      },
+      {
+        id: 43,
+        part: 4,
+        originalNumber: 6,
+        question: "Theo Quy định số 224-QĐ/TW, đảng viên là cán bộ thuộc diện Bộ Chính trị, Ban Bí thư quản lý được thực hiện những hoạt động nào mà không phải xin chấp thuận?",
+        options: {
+          A: "Hoạt động chuyên môn và khai thác tài sản tạo thu nhập; đầu tư kinh doanh nhưng không đầu tư thành lập tổ chức kinh tế và không chi phối, quản lý, điều hành.",
+          B: "Đầu tư thành lập tổ chức kinh tế hoặc chi phối tổ chức kinh tế.",
+          C: "Đầu tư kinh doanh vào tổ chức kinh tế, lĩnh vực mà mình trực tiếp quyết định, quản lý."
+        },
+        answer: "A"
+      },
+      {
+        id: 44,
+        part: 4,
+        originalNumber: 7,
+        question: "Theo Quy định số 224-QĐ/TW, đảng viên là cán bộ, công chức không thuộc diện Bộ Chính trị, Ban Bí thư quản lý không được thực hiện hoạt động nào?",
+        options: {
+          A: "Hoạt động chuyên môn và khai thác tài sản tạo thu nhập.",
+          B: "Đầu tư kinh doanh nhưng không đầu tư thành lập tổ chức kinh tế và không chi phối, quản lý, điều hành.",
+          C: "Đầu tư kinh doanh có tham gia quản lý, điều hành, kể cả trường hợp có đầu tư thành lập tổ chức kinh tế hoặc có chi phối."
+        },
+        answer: "C"
+      },
+      {
+        id: 45,
+        part: 4,
+        originalNumber: 8,
+        question: "Theo Quy định số 224-QĐ/TW, hoạt động nào đảng viên là viên chức được thực hiện mà không phải xin chấp thuận?",
+        options: {
+          A: "Hoạt động chuyên môn và khai thác tài sản tạo thu nhập; đầu tư kinh doanh không thành lập tổ chức kinh tế và không chi phối, quản lý, điều hành; nếu không ở vị trí, lĩnh vực có nguy cơ cao phát sinh xung đột lợi ích, được thực hiện hoạt động đầu tư kinh doanh có đầu tư thành lập tổ chức kinh tế hoặc có chi phối nhưng không quản lý, điều hành.",
+          B: "Tạm thời rời vị trí công tác để thành lập, chi phối, quản lý, điều hành tổ chức kinh tế mà không cần quyết định của cấp có thẩm quyền.",
+          C: "Viên chức không giữ chức vụ quản lý được trực tiếp điều hành tổ chức kinh tế trong khi vẫn làm việc mà không phải xin chấp thuận."
+        },
+        answer: "A"
+      },
+      {
+        id: 46,
+        part: 4,
+        originalNumber: 9,
+        question: "Theo Quy định số 224-QĐ/TW, đảng viên là cán bộ thuộc diện Bộ Chính trị, Ban Bí thư quản lý không được thực hiện hoạt động nào?",
+        options: {
+          A: "Hoạt động chuyên môn và khai thác tài sản tạo thu nhập.",
+          B: "Đầu tư kinh doanh không thành lập tổ chức kinh tế và không chi phối, quản lý, điều hành.",
+          C: "Đầu tư kinh doanh có đầu tư thành lập tổ chức kinh tế hoặc có chi phối nhưng không quản lý, điều hành; tham gia quản lý, điều hành, kể cả trường hợp có đầu tư thành lập tổ chức kinh tế hoặc có chi phối; duy trì khoản đầu tư kinh doanh có xung đột lợi ích chưa được kiểm soát."
+        },
+        answer: "C"
+      },
+      {
+        id: 47,
+        part: 4,
+        originalNumber: 10,
+        question: "Theo Quy định số 224-QĐ/TW, đảng viên là cán bộ, công chức không thuộc diện Bộ Chính trị, Ban Bí thư quản lý ở vị trí, lĩnh vực nào thì không được tham gia đầu tư kinh doanh?",
+        options: {
+          A: "Ở vị trí, lĩnh vực có nguy cơ cao phát sinh xung đột lợi ích.",
+          B: "Không được thực hiện hoạt động chuyên môn và khai thác tài sản tạo thu nhập.",
+          C: "Không được thực hiện bất kỳ khoản đầu tư nào mà không tham gia quản lý, điều hành hoặc chi phối."
+        },
+        answer: "A"
+      },
+      {
+        id: 48,
+        part: 4,
+        originalNumber: 11,
+        question: "Theo Quy định số 224-QĐ/TW, đảng viên là viên chức giữ chức vụ quản lý không được thực hiện hoạt động nào?",
+        options: {
+          A: "Hoạt động chuyên môn và khai thác tài sản tạo thu nhập.",
+          B: "Đồng thời quản lý, điều hành tổ chức kinh tế, trừ trường hợp được cử tham gia quản lý hoặc làm đại diện phần vốn, tài sản của đơn vị tại tổ chức kinh tế theo quy định của pháp luật.",
+          C: "Đầu tư kinh doanh nhưng không thành lập tổ chức kinh tế và không chi phối, quản lý, điều hành."
+        },
+        answer: "B"
+      },
+      {
+        id: 49,
+        part: 4,
+        originalNumber: 12,
+        question: "Theo Quy định số 224-QĐ/TW, đảng viên đang công tác, phục vụ trong Quân đội Nhân dân, Công an Nhân dân tham gia đầu tư kinh doanh như thế nào?",
+        options: {
+          A: "Mọi đảng viên đều được trực tiếp quản lý, điều hành tổ chức kinh tế sau khi kê khai.",
+          B: "Mọi hình thức đầu tư kinh doanh và hoạt động chuyên môn tạo thu nhập đều bị cấm.",
+          C: "Được thực hiện hoạt động chuyên môn và khai thác tài sản tạo thu nhập; đầu tư kinh doanh nhưng không thành lập tổ chức kinh tế và không chi phối, quản lý, điều hành; sau khi được chấp thuận nếu không ở vị trí, lĩnh vực có nguy cơ cao phát sinh xung đột lợi ích thì được thực hiện hoạt động đầu tư kinh doanh có đầu tư thành lập tổ chức kinh tế hoặc có chi phối nhưng không quản lý, điều hành; tham gia quản lý, điều hành, kể cả trường hợp có đầu tư thành lập tổ chức kinh tế hoặc có chi phối; phải bảo đảm bí mật nhà nước, bí mật công tác và yêu cầu quốc phòng, an ninh."
+        },
+        answer: "C"
+      },
+      {
+        id: 50,
+        part: 4,
+        originalNumber: 13,
+        question: "Theo Quy định số 224-QĐ/TW, đảng viên là người quản lý doanh nghiệp nhà nước, người đại diện phần vốn nhà nước được làm gì mà không phải xin chấp thuận?",
+        options: {
+          A: "Được thực hiện hoạt động chuyên môn và khai thác tài sản tạo thu nhập; đầu tư kinh doanh nhưng không đầu tư thành lập tổ chức kinh tế và không chi phối, quản lý, điều hành; mua, nhận, nắm giữ cổ phần, phần vốn góp và thực hiện quyền cổ đông, thành viên tại doanh nghiệp do mình quản lý hoặc đại diện phần vốn nhà nước theo quy định của pháp luật; việc thực hiện quyền đối với phần vốn cá nhân phải tách bạch với chức trách quản lý, đại diện phần vốn nhà nước và bảo đảm kiểm soát xung đột lợi ích.",
+          B: "Được tự mình thành lập và trực tiếp điều hành tổ chức kinh tế ngoài khu vực công trong mọi lĩnh vực.",
+          C: "Được đầu tư kinh doanh trong ngành, lĩnh vực có lợi ích liên quan trực tiếp đến doanh nghiệp nhà nước do mình quản lý, không cần điều kiện nào."
+        },
+        answer: "A"
+      },
+      {
+        id: 51,
+        part: 4,
+        originalNumber: 14,
+        question: "Theo Quy định số 224-QĐ/TW, đảng viên không còn công tác trong khu vực công sau khi thôi công tác, nghỉ hưu không được thực hiện hoạt động nào?",
+        options: {
+          A: "Các hoạt động bị hạn chế có liên quan đến lĩnh vực, công việc đã phụ trách trong phạm vi và thời hạn theo quy định của pháp luật.",
+          B: "Hoạt động chuyên môn và khai thác tài sản tạo thu nhập hợp pháp.",
+          C: "Đầu tư thành lập tổ chức kinh tế trong lĩnh vực không bị hạn chế theo pháp luật."
+        },
+        answer: "A"
+      },
+      {
+        id: 52,
+        part: 4,
+        originalNumber: 15,
+        question: "Theo Quy định số 224-QĐ/TW, đảng viên phải báo cáo về xung đột lợi ích khi nào?",
+        options: {
+          A: "Mỗi khi phát sinh bất kỳ khoản đầu tư hợp pháp nào, dù không có xung đột lợi ích.",
+          B: "Chỉ khi đã có kết luận về hành vi vi phạm.",
+          C: "Khi phát sinh xung đột lợi ích hoặc khi cấp có thẩm quyền phát hiện và yêu cầu thì phải kịp thời báo cáo cấp có thẩm quyền."
+        },
+        answer: "C"
+      },
+
+      // ==================== PHẦN 5: KẾT LUẬN SỐ 105-KL/TW (15 CÂU) ====================
+      {
+        id: 53,
+        part: 5,
+        originalNumber: 1,
+        question: "Theo Kết luận, nhân tài được nhận thức như thế nào?",
+        options: {
+          A: "Là người có phẩm chất, tố chất, năng lực nổi trội và tư duy sáng tạo; có sản phẩm, thành tích hoặc đóng góp đặc biệt, có tính đột phá, tạo ra giá trị và tác động tích cực; có khả năng đảm niệm, giải quyết hiệu quả nhiệm vụ quan trọng, mới, khó, phức tạp.",
+          B: "Là người có bằng cấp cao, học hàm, học vị và nhiều năm giữ chức vụ lãnh đạo, quản lý trong cơ quan nhà nước.",
+          C: "Là người được cơ quan có thẩm quyền tuyển dụng vào biên chế và xếp ở ngạch chuyên môn cao nhất."
+        },
+        answer: "A"
+      },
+      {
+        id: 54,
+        part: 5,
+        originalNumber: 2,
+        question: "Việc thu hút và trọng dụng nhân tài phải đặt trong tổng thể nào và lấy nội dung nào làm định hướng cao nhất?",
+        options: {
+          A: "Đặt trong tổng thể phát triển đất nước và nhu cầu tăng số lượng người có học hàm, học vị trong khu vực công.",
+          B: "Đặt trong tổng thể chiến lược phát triển đất nước, lấy lợi ích quốc gia, dân tộc làm định hướng cao nhất.",
+          C: "Đặt trong tổng thể phát triển đất nước và mở rộng đồng đều chính sách nhân tài cho tất cả ngành, lĩnh vực và địa phương."
+        },
+        answer: "B"
+      },
+      {
+        id: 55,
+        part: 5,
+        originalNumber: 3,
+        question: "Theo quan điểm của Kết luận, đâu là khâu then chốt và đâu là nhiệm vụ căn bản, lâu dài trong công tác nhân tài?",
+        options: {
+          A: "Đãi ngộ là khâu then chốt; thu hút từ nước ngoài là nhiệm vụ căn bản, lâu dài.",
+          B: "Tuyển dụng là khâu then chốt; đánh giá hằng năm là nhiệm vụ căn bản, lâu dài.",
+          C: "Trọng dụng là khâu then chốt; tạo nguồn nhân tài là nhiệm vụ căn bản, lâu dài."
+        },
+        answer: "C"
+      },
+      {
+        id: 56,
+        part: 5,
+        originalNumber: 4,
+        question: "Đến năm 2030, Kết luận đặt mục tiêu phấn đấu thu hút, trọng dụng khoảng bao nhiêu nhân tài quốc gia gắn với từng nhiệm vụ, chương trình, dự án cụ thể?",
+        options: {
+          A: "Khoảng 1.000 nhân tài quốc gia.",
+          B: "Khoảng 2.000 nhân tài quốc gia.",
+          C: "Khoảng 5.000 nhân tài quốc gia."
+        },
+        answer: "A"
+      },
+      {
+        id: 57,
+        part: 5,
+        originalNumber: 5,
+        question: "Mục tiêu đến năm 2030 về Chỉ số năng lực cạnh tranh nhân tài toàn cầu của Việt Nam là gì?",
+        options: {
+          A: "Thuộc nhóm 20 quốc gia dẫn đầu thế giới.",
+          B: "Thuộc nhóm 03 nước đứng đầu Đông Nam Á.",
+          C: "Đứng đầu châu Á về Chỉ số năng lực cạnh tranh nhân tài toàn cầu."
+        },
+        answer: "B"
+      },
+      {
+        id: 58,
+        part: 5,
+        originalNumber: 6,
+        question: "Đến năm 2045, Việt Nam phấn đấu đạt vị trí nào về Chỉ số năng lực cạnh tranh nhân tài toàn cầu?",
+        options: {
+          A: "Thuộc nhóm 03 nước đứng đầu Đông Nam Á.",
+          B: "Thuộc nhóm 10 quốc gia đứng đầu châu Á.",
+          C: "Thuộc nhóm 20 quốc gia dẫn đầu thế giới."
+        },
+        answer: "C"
+      },
+      {
+        id: 59,
+        part: 5,
+        originalNumber: 7,
+        question: "Nhóm hạ tầng và công cụ số quốc gia về nhân tài được Kết luận xác định gồm những thành phần chủ yếu nào?",
+        options: {
+          A: "Cơ sở dữ liệu quốc gia về nhân tài, hệ thống chỉ số quốc gia về nhân tài, Cổng thông tin quốc gia về nhân tài và các nền tảng số phục vụ quản trị, đánh giá.",
+          B: "Chỉ gồm Cơ sở dữ liệu quốc gia về nhân tài do Trung ương quản lý.",
+          C: "Các cơ sở dữ liệu riêng biệt của từng địa phương, không kết nối và không dùng chung chỉ số đánh giá."
+        },
+        answer: "A"
+      },
+      {
+        id: 60,
+        part: 5,
+        originalNumber: 8,
+        question: "Mức ngân sách nhà nước dành cho công tác nhân tài được Kết luận định hướng như thế nào?",
+        options: {
+          A: "Khoảng 0,05% GDP hằng năm, bố trí ngoài nguồn lực dành cho khoa học, công nghệ.",
+          B: "Khoảng 0,1% GDP hằng năm trong tổng nguồn lực dành cho khoa học, công nghệ, đổi mới sáng tạo và chuyển đổi số.",
+          C: "Khoảng 1% GDP hằng năm, phân bổ bình quân cho các bộ, ngành, địa phương."
+        },
+        answer: "B"
+      },
+      {
+        id: 61,
+        part: 5,
+        originalNumber: 9,
+        question: "Nhân tài phải được đánh giá chủ yếu dựa trên căn cứ nào?",
+        options: {
+          A: "Bằng cấp, học hàm, học vị, chức vụ quản lý và thâm niên công tác.",
+          B: "Vị trí công tác, độ tuổi, cơ quan công tác và số năm giữ chức vụ.",
+          C: "Kết quả thực hiện nhiệm vụ, chất lượng sản phẩm và giá trị tạo ra."
+        },
+        answer: "C"
+      },
+      {
+        id: 62,
+        part: 5,
+        originalNumber: 10,
+        question: "Nguyên tắc nào phải được thực hiện nhất quán khi giao nhiệm vụ chiến lược cho nhân tài?",
+        options: {
+          A: "Nhiệm vụ đi liền với người thực hiện, thẩm quyền và nguồn lực.",
+          B: "Giao nhiệm vụ trước, xác định thẩm quyền và nguồn lực sau khi có kết quả bước đầu.",
+          C: "Ưu tiên giao nhiệm vụ theo chức vụ, thâm niên và thứ bậc hành chính."
+        },
+        answer: "A"
+      },
+      {
+        id: 63,
+        part: 5,
+        originalNumber: 11,
+        question: "Kết luận xác định việc phát hiện, giới thiệu, tiến cử nhân tài và sử dụng nhân tài trong khu vực công như thế nào?",
+        options: {
+          A: "Chỉ phát hiện trong khu vực công và phải tính đủ vào chỉ tiêu biên chế.",
+          B: "Thực hiện từ nhiều nguồn trong và ngoài nước, không phân biệt khu vực công và khu vực tư, không tính vào chỉ tiêu biên chế đối với khu vực công.",
+          C: "Chỉ tiếp nhận nhân tài là người Việt Nam ở nước ngoài theo chế độ tuyển dụng đặc biệt."
+        },
+        answer: "B"
+      },
+      {
+        id: 64,
+        part: 5,
+        originalNumber: 12,
+        question: "Phương thức nào được Kết luận chỉ rõ trong lựa chọn, sử dụng, trọng dụng nhân tài?",
+        options: {
+          A: "Thông qua tuyển dụng chính thức vào cơ quan nhà nước.",
+          B: "Thông qua hợp đồng lao động không xác định thời hạn và bổ nhiệm chức vụ.",
+          C: "Đặt hàng các nhiệm vụ chiến lược, bài toán lớn, chương trình, dự án trọng điểm."
+        },
+        answer: "C"
+      },
+      {
+        id: 65,
+        part: 5,
+        originalNumber: 13,
+        question: "Trong đánh giá kết quả thực hiện nhiệm vụ của nhân tài, Kết luận yêu cầu phân định rõ nội dung nào?",
+        options: {
+          A: "Rủi ro, thất bại khách quan trong nghiên cứu, đổi mới sáng tạo với hành vi thiếu trách nhiệm, gian lận hoặc vụ lợi.",
+          B: "Kết quả của cá nhân với kết quả của tập thể để chỉ xem xét trách nhiệm của người đứng đầu.",
+          C: "Nhiệm vụ có nguồn ngân sách nhà nước với nhiệm vụ do doanh nghiệp tài trợ để áp dụng hai tiêu chuẩn đánh giá khác nhau."
+        },
+        answer: "A"
+      },
+      {
+        id: 66,
+        part: 5,
+        originalNumber: 14,
+        question: "Cơ chế “Nhân tài dẫn dắt nhân tài” được hiểu đúng là gì?",
+        options: {
+          A: "Giao toàn bộ việc tuyển chọn nhân tài cho các chuyên gia quốc tế.",
+          B: "Thực hiện cố vấn, hướng dẫn, truyền nghề giữa chuyên gia đầu ngành với nhân tài trẻ; xây dựng nhóm chuyên môn, tuyển chọn cộng sự và phát triển đội ngũ kế cận.",
+          C: "Chỉ tổ chức các cuộc thi định kỳ để xếp hạng nhân tài theo từng ngành, lĩnh vực."
+        },
+        answer: "B"
+      },
+      {
+        id: 67,
+        part: 5,
+        originalNumber: 15,
+        question: "Cơ quan nào được giao chủ trì điều phối thống nhất công tác nhân tài ở tầm quốc gia?",
+        options: {
+          A: "Đảng ủy Quốc hội.",
+          B: "Ban Tuyên giáo Trung ương.",
+          C: "Đảng ủy Chính phủ."
+        },
+        answer: "C"
+      },
+
+      // ==================== PHẦN 6: KẾT LUẬN SỐ 106-KL/TW (10 CÂU) ====================
+      {
+        id: 68,
+        part: 6,
+        originalNumber: 1,
+        question: "Hội nghị lần thứ tư Ban Chấp hành Trung ương Đảng khóa XIV xác định năm 2027 là năm như thế nào?",
+        options: {
+          A: "Năm bản lề, tạo nền tảng cho cả giai đoạn phát triển 2026 - 2030.",
+          B: "Năm tăng tốc, bứt phá, tạo đà, tạo thế, tạo lực để thực hiện thắng lợi Nghị quyết Đại hội XIV của Đảng.",
+          C: "Năm củng cố, ổn định, tạo tiền đề cho giai đoạn tăng tốc từ năm 2028."
+        },
+        answer: "B"
+      },
+      {
+        id: 69,
+        part: 6,
+        originalNumber: 2,
+        question: "Mục tiêu tăng trưởng kinh tế năm 2027 được Trung ương thống nhất là:",
+        options: {
+          A: "Phấn đấu tăng trưởng khoảng 8,5%, ưu tiên giữ vững ổn định kinh tế vĩ mô.",
+          B: "Phấn đấu tăng trưởng từ 10% trở lên, chấp nhận lạm phát cao hơn mục tiêu để hỗ trợ tăng trưởng.",
+          C: "Phấn đấu tăng trưởng từ 10% trở lên, gắn với giữ vững ổn định kinh tế vĩ mô, kiểm soát lạm phát, bảo đảm các cân đối lớn."
+        },
+        answer: "C"
+      },
+      {
+        id: 70,
+        part: 6,
+        originalNumber: 3,
+        question: "Trung ương xác định những yếu tố nào được lấy làm thước đo cho sự phát triển?",
+        options: {
+          A: "Hiệu quả thực chất, năng suất và đời sống của Nhân dân.",
+          B: "Quy mô GDP, tốc độ tăng thu ngân sách nhà nước và tỷ lệ giải ngân vốn đầu tư công.",
+          C: "Số dự án đầu tư được phê duyệt, tổng vốn đầu tư toàn xã hội và kim ngạch xuất khẩu."
+        },
+        answer: "A"
+      },
+      {
+        id: 71,
+        part: 6,
+        originalNumber: 4,
+        question: "Trung ương xác định tốc độ tăng chỉ số giá tiêu dùng (CPI) bình quân năm 2027 ở mức:",
+        options: {
+          A: "Khoảng 3,5%.",
+          B: "Khoảng 5,5%.",
+          C: "Khoảng 4,5%."
+        },
+        answer: "C"
+      },
+      {
+        id: 72,
+        part: 6,
+        originalNumber: 5,
+        question: "Trung ương đồng ý phấn đấu thu ngân sách nhà nước năm 2027 tăng khoảng bao nhiêu so với ước thực hiện năm 2026?",
+        options: {
+          A: "Khoảng 9,1%.",
+          B: "Khoảng 12%.",
+          C: "Khoảng 15%."
+        },
+        answer: "A"
+      },
+      {
+        id: 73,
+        part: 6,
+        originalNumber: 6,
+        question: "Trung ương yêu cầu tạo đột phá thực chất, chuyển mạnh sang tạo sản phẩm, kết quả và giá trị cụ thể, lượng hóa đóng góp vào tăng trưởng đối với lĩnh vực nào?",
+        options: {
+          A: "Mở rộng tín dụng và tăng mạnh vốn đầu tư công.",
+          B: "Khoa học, công nghệ, đổi mới sáng tạo, chuyển đổi số.",
+          C: "Khai thác tài nguyên và thu hút vốn đầu tư nước ngoài."
+        },
+        answer: "B"
+      },
+      {
+        id: 74,
+        part: 6,
+        originalNumber: 7,
+        question: "Trong dự toán ngân sách nhà nước năm 2027, Trung ương yêu cầu tiết kiệm ngay khi phân bổ ngân sách từ đầu năm như thế nào?",
+        options: {
+          A: "Tiết kiệm 5% chi đầu tư công để bổ sung cho các dự án trọng điểm, cấp thiết và 10% chi thường xuyên (ngoài tiết kiệm tạo nguồn cải cách tiền lương, các khoản chi lương, có tính chất tiền lương và các khoản chi cho con người) để bổ sung nguồn chi an sinh xã hội.",
+          B: "Tiết kiệm 10% chi đầu tư công để bổ sung dự phòng ngân sách và 5% chi thường xuyên để bổ sung nguồn cải cách tiền lương.",
+          C: "Tiết kiệm 5% chi thường xuyên để bổ sung cho các dự án trọng điểm, cấp thiết, không tiết kiệm chi đầu tư công."
+        },
+        answer: "A"
+      },
+      {
+        id: 75,
+        part: 6,
+        originalNumber: 8,
+        question: "Về quy định tỷ lệ phần trăm (%) bố trí chi ngân sách nhà nước cho các ngành, lĩnh vực, Trung ương xác định:",
+        options: {
+          A: "Bổ sung quy định tỷ lệ chi tối thiểu cho các lĩnh vực ưu tiên.",
+          B: "Giao các địa phương tự quy định tỷ lệ chi cho từng lĩnh vực.",
+          C: "Không ban hành thêm các quy định về tỷ lệ % bố trí chi ngân sách nhà nước cho các ngành, lĩnh vực."
+        },
+        answer: "C"
+      },
+      {
+        id: 76,
+        part: 6,
+        originalNumber: 9,
+        question: "Theo chỉ đạo của Trung ương, trách nhiệm trực tiếp chỉ đạo xử lý dứt điểm nhà, đất dôi dư của địa phương thuộc về ai?",
+        options: {
+          A: "Bí thư Tỉnh ủy, Thành ủy.",
+          B: "Chủ tịch Ủy ban Nhân dân cấp xã.",
+          C: "Giám đốc Sở Tài chính."
+        },
+        answer: "A"
+      },
+      {
+        id: 77,
+        part: 6,
+        originalNumber: 10,
+        question: "Trong trường hợp có biến động hoặc ban hành thêm chính sách tác động tới thu ngân sách nhà nước, Trung ương cho phép đánh giá việc hoàn thành nhiệm vụ tài chính - ngân sách nhà nước năm 2027 của Trung ương và địa phương theo cách nào?",
+        options: {
+          A: "Theo dự toán Quốc hội quyết định từ đầu năm, không điều chỉnh trong năm.",
+          B: "Theo dự toán điều chỉnh.",
+          C: "Theo số thực hiện năm 2026 cộng mức tăng thu dự kiến."
+        },
+        answer: "B"
+      }
+    ];
+
+    // =========================================================================
+    // 3. QUẢN LÝ TRẠNG THÁI ỨNG DỤNG (STATE)
+    // =========================================================================
+    let state = {
+      view: 'DASHBOARD', // 'DASHBOARD' | 'QUIZ' | 'RESULT'
+      mode: null,        // 'PRACTICE' | 'EXAM'
+      selectedPart: null,
+      questions: [],
+      currentIndex: 0,
+      userAnswers: {},   // { [questionId]: 'A' | 'B' | 'C' }
+      timerInterval: null,
+      timeLeft: 45 * 60, // 45 phút = 2700 giây
+      examDuration: 45 * 60,
+      reviewFilter: 'ALL' // 'ALL' | 'WRONG' | 'CORRECT'
+    };
+
+    // =========================================================================
+    // 4. KHỞI TẠO DASHBOARD
+    // =========================================================================
+    function renderDashboard() {
+      const grid = document.getElementById('parts-grid');
+      grid.innerHTML = PARTS_INFO.map(part => `
+        <div class="bg-white rounded-2xl border border-slate-200 hover:border-[#8b1e24]/50 shadow-sm hover:shadow-md transition p-5 flex flex-col justify-between group">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="px-3 py-1 rounded-lg text-xs font-bold bg-red-50 text-[#8b1e24] border border-red-100">
+                ${part.code}
+              </span>
+              <span class="text-xs font-semibold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-lg">
+                ${part.count} câu • ${part.pages}
+              </span>
+            </div>
+            <h4 class="text-base sm:text-lg font-bold text-slate-900 group-hover:text-[#8b1e24] transition leading-snug">
+              ${part.title}
+            </h4>
+            <p class="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed line-clamp-3">
+              ${part.subtitle}
+            </p>
+          </div>
+
+          <div class="mt-5 pt-4 border-t border-slate-100">
+            <button onclick="startPractice(${part.id})" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-[#8b1e24] text-slate-800 hover:text-white font-semibold text-sm transition cursor-pointer">
+              <span>Ôn tập ${part.code} (${part.count} câu)</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 5. CHUYỂN ĐỔI MÀN HÌNH (NAVIGATION)
+    // =========================================================================
+    function switchView(viewName) {
+      state.view = viewName;
+      document.getElementById('view-dashboard').classList.add('hidden');
+      document.getElementById('view-quiz').classList.add('hidden');
+      document.getElementById('view-result').classList.add('hidden');
+
+      const btnHome = document.getElementById('btn-home');
+      const headerTimer = document.getElementById('header-timer');
+
+      if (viewName === 'DASHBOARD') {
+        stopTimer();
+        document.getElementById('view-dashboard').classList.remove('hidden');
+        btnHome.classList.add('hidden');
+        btnHome.classList.remove('inline-flex');
+        headerTimer.classList.add('hidden');
+        headerTimer.classList.remove('flex');
+      } else if (viewName === 'QUIZ') {
+        document.getElementById('view-quiz').classList.remove('hidden');
+        btnHome.classList.remove('hidden');
+        btnHome.classList.add('inline-flex');
+      } else if (viewName === 'RESULT') {
+        stopTimer();
+        document.getElementById('view-result').classList.remove('hidden');
+        btnHome.classList.remove('hidden');
+        btnHome.classList.add('inline-flex');
+        headerTimer.classList.add('hidden');
+        headerTimer.classList.remove('flex');
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function goHome() {
+      switchView('DASHBOARD');
+    }
+
+    function confirmGoHome() {
+      if (state.view === 'QUIZ' && state.mode === 'EXAM') {
+        openModal(
+          'Thoát bài kiểm tra?',
+          'Bài kiểm tra 50 câu của bạn đang diễn ra và kết quả sẽ không được lưu nếu thoát. Bạn có chắc muốn quay về Trang chủ?',
+          'Về Trang chủ',
+          () => {
+            closeModal();
+            goHome();
+          }
+        );
+      } else {
+        goHome();
+      }
+    }
+
+    // =========================================================================
+    // 6. BẮT ĐẦU CHẾ ĐỘ ÔN TẬP (PRACTICE MODE)
+    // =========================================================================
+    function startPractice(partId) {
+      stopTimer();
+      state.mode = 'PRACTICE';
+      state.selectedPart = partId;
+      state.userAnswers = {};
+      state.currentIndex = 0;
+
+      if (partId === 'ALL') {
+        state.questions = [...QUESTIONS_DATA];
+        document.getElementById('quiz-title').textContent = 'Ôn tập toàn bộ ngân hàng câu hỏi (77 câu - 6 chuyên đề)';
+      } else {
+        const partObj = PARTS_INFO.find(p => p.id === partId);
+        state.questions = QUESTIONS_DATA.filter(q => q.part === partId);
+        document.getElementById('quiz-title').textContent = `${partObj.code}: ${partObj.title}`;
+      }
+
+      // Cập nhật UI header chế độ ôn tập
+      const badge = document.getElementById('quiz-mode-badge');
+      badge.textContent = 'CHẾ ĐỘ ÔN TẬP';
+      badge.className = 'px-2.5 py-0.5 rounded-lg text-xs font-bold uppercase tracking-wider bg-blue-100 text-blue-800';
+
+      document.getElementById('btn-reset-practice').classList.remove('hidden');
+      document.getElementById('btn-reset-practice').classList.add('inline-flex');
+      document.getElementById('btn-submit-exam').classList.add('hidden');
+      document.getElementById('btn-submit-exam').classList.remove('inline-flex');
+
+      document.getElementById('header-timer').classList.add('hidden');
+      document.getElementById('header-timer').classList.remove('flex');
+
+      // Chú thích bảng câu hỏi cho Practice Mode
+      document.getElementById('palette-legend').innerHTML = `
+        <span class="inline-flex items-center gap-1"><i class="w-3 h-3 rounded-xs bg-emerald-500 inline-block"></i> Đúng</span>
+        <span class="inline-flex items-center gap-1"><i class="w-3 h-3 rounded-xs bg-rose-500 inline-block"></i> Sai</span>
+        <span class="inline-flex items-center gap-1"><i class="w-3 h-3 rounded-xs bg-slate-200 inline-block"></i> Chưa làm</span>
+      `;
+
+      switchView('QUIZ');
+      renderQuizQuestion();
+      renderQuestionPalette();
+    }
+
+    function resetCurrentPractice() {
+      openModal(
+        'Làm lại phần đang ôn?',
+        'Toàn bộ đáp án bạn đã chọn trong phần ôn tập này sẽ được đặt lại về ban đầu.',
+        'Làm lại ngay',
+        () => {
+          closeModal();
+          startPractice(state.selectedPart);
+        }
+      );
+    }
+
+    // =========================================================================
+    // 7. BẮT ĐẦU CHẾ ĐỘ KIỂM TRA 50 CÂU NGẪU NHIÊN (EXAM MODE)
+    // =========================================================================
+    function shuffleArray(array) {
+      const arr = [...array];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function startExam() {
+      stopTimer();
+      state.mode = 'EXAM';
+      state.selectedPart = null;
+      state.userAnswers = {};
+      state.currentIndex = 0;
+
+      // Xáo trộn toàn bộ 77 câu và lấy ngẫu nhiên 50 câu
+      const shuffled = shuffleArray(QUESTIONS_DATA);
+      state.questions = shuffled.slice(0, 50);
+
+      document.getElementById('quiz-title').textContent = 'Đề Kiểm Tra Thử Ngẫu Nhiên (50 câu / 45 phút)';
+
+      const badge = document.getElementById('quiz-mode-badge');
+      badge.textContent = 'THI THỬ 50 CÂU';
+      badge.className = 'px-2.5 py-0.5 rounded-lg text-xs font-bold uppercase tracking-wider bg-red-100 text-[#8b1e24]';
+
+      document.getElementById('btn-reset-practice').classList.add('hidden');
+      document.getElementById('btn-reset-practice').classList.remove('inline-flex');
+      document.getElementById('btn-submit-exam').classList.remove('hidden');
+      document.getElementById('btn-submit-exam').classList.add('inline-flex');
+
+      // Chú thích bảng câu hỏi cho Exam Mode
+      document.getElementById('palette-legend').innerHTML = `
+        <span class="inline-flex items-center gap-1"><i class="w-3 h-3 rounded-xs bg-slate-800 inline-block"></i> Đã chọn</span>
+        <span class="inline-flex items-center gap-1"><i class="w-3 h-3 rounded-xs bg-slate-200 inline-block"></i> Chưa làm</span>
+      `;
+
+      // Bắt đầu đếm ngược 45 phút
+      state.timeLeft = state.examDuration;
+      const headerTimer = document.getElementById('header-timer');
+      headerTimer.classList.remove('hidden');
+      headerTimer.classList.add('flex');
+      updateTimerDisplay();
+      state.timerInterval = setInterval(() => {
+        state.timeLeft--;
+        updateTimerDisplay();
+        if (state.timeLeft <= 0) {
+          stopTimer();
+          finishExam();
+        }
+      }, 1000);
+
+      switchView('QUIZ');
+      renderQuizQuestion();
+      renderQuestionPalette();
+    }
+
+    function stopTimer() {
+      if (state.timerInterval) {
+        clearInterval(state.timerInterval);
+        state.timerInterval = null;
+      }
+    }
+
+    function updateTimerDisplay() {
+      const mins = Math.floor(Math.max(0, state.timeLeft) / 60);
+      const secs = Math.max(0, state.timeLeft) % 60;
+      const formatted = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+      const displayEl = document.getElementById('timer-display');
+      displayEl.textContent = formatted;
+
+      // Đổi màu cảnh báo khi còn dưới 5 phút
+      const timerContainer = document.getElementById('header-timer');
+      if (state.timeLeft <= 300) {
+        timerContainer.classList.add('border-rose-400', 'text-rose-300');
+        timerContainer.classList.remove('border-amber-400/40', 'text-amber-300');
+      } else {
+        timerContainer.classList.remove('border-rose-400', 'text-rose-300');
+        timerContainer.classList.add('border-amber-400/40', 'text-amber-300');
+      }
+    }
+
+    // =========================================================================
+    // 8. RENDER CÂU HỎI & XỬ LÝ CHỌN ĐÁP ÁN
+    // =========================================================================
+    function renderQuizQuestion() {
+      const q = state.questions[state.currentIndex];
+      const total = state.questions.length;
+      const partObj = PARTS_INFO.find(p => p.id === q.part);
+      const userChoice = state.userAnswers[q.id];
+
+      // Cập nhật nhãn câu số & phần
+      document.getElementById('question-number-label').textContent = `Câu ${state.currentIndex + 1} / ${total}`;
+      document.getElementById('question-part-tag').textContent = `${partObj.code} • Câu gốc số ${q.originalNumber}`;
+      document.getElementById('question-text').textContent = q.question;
+
+      // Cập nhật tiến độ
+      const answeredCount = Object.keys(state.userAnswers).length;
+      document.getElementById('quiz-progress-text').textContent = `Đã trả lời: ${answeredCount} / ${total} câu`;
+      document.getElementById('palette-summary').textContent = `${answeredCount}/${total}`;
+
+      // Render 3 đáp án A, B, C
+      const optionsContainer = document.getElementById('options-container');
+      const feedbackBox = document.getElementById('practice-feedback');
+      const letters = ['A', 'B', 'C'];
+
+      optionsContainer.innerHTML = letters.map(letter => {
+        const optionText = q.options[letter];
+        let btnClass = 'border-slate-200 hover:border-slate-400 hover:bg-slate-50 text-slate-800';
+        let badgeClass = 'bg-slate-100 text-slate-700 border-slate-300';
+        let statusIcon = '';
+        let disabledAttr = '';
+
+        if (state.mode === 'PRACTICE') {
+          if (userChoice) {
+            // Đã chọn -> khóa lựa chọn và tô màu đúng/sai
+            disabledAttr = 'disabled';
+            if (letter === q.answer) {
+              btnClass = 'border-emerald-500 bg-emerald-50/90 text-emerald-950 font-semibold ring-2 ring-emerald-500/20';
+              badgeClass = 'bg-emerald-600 text-white border-emerald-600';
+              statusIcon = `<svg class="w-5 h-5 text-emerald-600 shrink-0 ml-auto" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>`;
+            } else if (letter === userChoice && userChoice !== q.answer) {
+              btnClass = 'border-rose-500 bg-rose-50/90 text-rose-950 ring-2 ring-rose-500/20';
+              badgeClass = 'bg-rose-600 text-white border-rose-600';
+              statusIcon = `<svg class="w-5 h-5 text-rose-600 shrink-0 ml-auto" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>`;
+            } else {
+              btnClass = 'border-slate-200 bg-slate-50/50 text-slate-400 opacity-75';
+              badgeClass = 'bg-slate-100 text-slate-400 border-slate-200';
+            }
+          }
+        } else if (state.mode === 'EXAM') {
+          // Chế độ thi: cho phép đổi đáp án thoải mái, tô đậm đáp án đang chọn
+          if (userChoice === letter) {
+            btnClass = 'border-[#8b1e24] bg-red-50/70 text-slate-900 font-semibold ring-2 ring-[#8b1e24]/20';
+            badgeClass = 'bg-[#8b1e24] text-white border-[#8b1e24]';
+          }
+        }
+
+        return `
+          <button onclick="selectOption('${letter}')" ${disabledAttr}
+            class="w-full text-left p-4 rounded-xl border-2 transition flex items-start gap-3.5 cursor-pointer disabled:cursor-default ${btnClass}">
+            <span class="w-8 h-8 rounded-lg border font-bold text-sm flex items-center justify-center shrink-0 mt-0.5 transition ${badgeClass}">
+              ${letter}
+            </span>
+            <span class="text-sm sm:text-base leading-relaxed flex-1">${optionText}</span>
+            ${statusIcon}
+          </button>
+        `;
+      }).join('');
+
+      // Hiển thị hộp phản hồi tức thì nếu ở chế độ Ôn tập và đã chọn đáp án
+      if (state.mode === 'PRACTICE' && userChoice) {
+        feedbackBox.classList.remove('hidden');
+        if (userChoice === q.answer) {
+          feedbackBox.className = 'mt-6 p-4 rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-900 text-sm sm:text-base font-medium flex items-start gap-3 animate-fade-in';
+          feedbackBox.innerHTML = `
+            <svg class="w-6 h-6 text-emerald-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <div>
+              <div class="font-bold text-emerald-800">Chính xác!</div>
+              <div class="text-xs sm:text-sm text-emerald-700 mt-0.5">Bạn đã chọn đúng đáp án <strong>${q.answer}</strong>.</div>
+            </div>
+          `;
+        } else {
+          feedbackBox.className = 'mt-6 p-4 rounded-xl border border-rose-300 bg-rose-50 text-rose-900 text-sm sm:text-base font-medium flex items-start gap-3 animate-fade-in';
+          feedbackBox.innerHTML = `
+            <svg class="w-6 h-6 text-rose-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <div>
+              <div class="font-bold text-rose-800">Chưa chính xác! Đáp án đúng là ${q.answer}.</div>
+              <div class="text-xs sm:text-sm text-rose-700 mt-0.5">Bạn đã chọn đáp án <strong>${userChoice}</strong>. Hãy đối chiếu nội dung đáp án đúng màu xanh phía trên.</div>
+            </div>
+          `;
+        }
+      } else {
+        feedbackBox.classList.add('hidden');
+      }
+
+      // Cập nhật trạng thái nút Trước / Sau
+      document.getElementById('btn-prev').disabled = state.currentIndex === 0;
+      document.getElementById('btn-next').disabled = state.currentIndex === total - 1;
+    }
+
+    function selectOption(letter) {
+      const q = state.questions[state.currentIndex];
+      if (state.mode === 'PRACTICE') {
+        // Khóa nếu đã chọn rồi
+        if (state.userAnswers[q.id]) return;
+        state.userAnswers[q.id] = letter;
+      } else {
+        // Chế độ thi: cho phép thay đổi đáp án
+        state.userAnswers[q.id] = letter;
+      }
+      renderQuizQuestion();
+      renderQuestionPalette();
+    }
+
+    function prevQuestion() {
+      if (state.currentIndex > 0) {
+        state.currentIndex--;
+        renderQuizQuestion();
+        renderQuestionPalette();
+      }
+    }
+
+    function nextQuestion() {
+      if (state.currentIndex < state.questions.length - 1) {
+        state.currentIndex++;
+        renderQuizQuestion();
+        renderQuestionPalette();
+      }
+    }
+
+    function jumpToQuestion(index) {
+      state.currentIndex = index;
+      renderQuizQuestion();
+      renderQuestionPalette();
+    }
+
+    // =========================================================================
+    // 9. RENDER BẢNG ĐIỀU HƯỚNG CÂU HỎI (QUESTION PALETTE)
+    // =========================================================================
+    function renderQuestionPalette() {
+      const palette = document.getElementById('question-palette');
+      palette.innerHTML = state.questions.map((q, idx) => {
+        const userChoice = state.userAnswers[q.id];
+        const isCurrent = idx === state.currentIndex;
+        let cellStyle = 'bg-slate-100 text-slate-700 hover:bg-slate-200 border-slate-200';
+
+        if (state.mode === 'PRACTICE') {
+          if (userChoice) {
+            if (userChoice === q.answer) {
+              cellStyle = 'bg-emerald-500 text-white border-emerald-600 font-bold';
+            } else {
+              cellStyle = 'bg-rose-500 text-white border-rose-600 font-bold';
+            }
+          }
+        } else if (state.mode === 'EXAM') {
+          if (userChoice) {
+            cellStyle = 'bg-slate-800 text-white border-slate-900 font-bold';
+          }
+        }
+
+        const activeRing = isCurrent ? 'ring-2 ring-offset-1 ring-amber-500 scale-105' : '';
+
+        return `
+          <button onclick="jumpToQuestion(${idx})"
+            class="h-10 rounded-xl border text-xs sm:text-sm font-semibold transition flex items-center justify-center cursor-pointer ${cellStyle} ${activeRing}">
+            ${idx + 1}
+          </button>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 10. NỘP BÀI & CHẤM ĐIỂM KIỂM TRA 50 CÂU
+    // =========================================================================
+    function requestSubmitExam() {
+      const total = state.questions.length;
+      const answered = Object.keys(state.userAnswers).length;
+      const unanswered = total - answered;
+
+      if (unanswered > 0) {
+        openModal(
+          'Xác nhận nộp bài kiểm tra',
+          `Bạn đã làm ${answered}/${total} câu (còn ${unanswered} câu chưa trả lời). Bạn có chắc chắn muốn nộp bài ngay bây giờ không?`,
+          'Nộp bài ngay',
+          () => {
+            closeModal();
+            finishExam();
+          }
+        );
+      } else {
+        openModal(
+          'Hoàn thành bài kiểm tra',
+          `Bạn đã trả lời đầy đủ cả ${total}/${total} câu hỏi. Xác nhận nộp bài để xem điểm số và đáp án chi tiết?`,
+          'Nộp bài & Xem điểm',
+          () => {
+            closeModal();
+            finishExam();
+          }
+        );
+      }
+    }
+
+    function finishExam() {
+      stopTimer();
+      const total = state.questions.length;
+      let correct = 0;
+      let wrong = 0;
+      let unanswered = 0;
+
+      state.questions.forEach(q => {
+        const ans = state.userAnswers[q.id];
+        if (!ans) {
+          unanswered++;
+        } else if (ans === q.answer) {
+          correct++;
+        } else {
+          wrong++;
+        }
+      });
+
+      const score10 = ((correct / total) * 10).toFixed(2);
+      const percent = Math.round((correct / total) * 100);
+
+      // Tính thời gian đã dùng
+      const usedSecs = state.examDuration - Math.max(0, state.timeLeft);
+      const usedMins = Math.floor(usedSecs / 60);
+      const remSecs = usedSecs % 60;
+      document.getElementById('result-time-used').textContent =
+        `Thời gian hoàn thành: ${usedMins} phút ${remSecs} giây`;
+
+      document.getElementById('result-score-10').textContent = score10;
+      document.getElementById('result-percent').textContent = `${percent}%`;
+      document.getElementById('result-correct-count').textContent = correct;
+      document.getElementById('result-wrong-count').textContent = wrong;
+      document.getElementById('result-unanswered-count').textContent = unanswered;
+
+      // Cập nhật số lượng trên các nút lọc review
+      document.getElementById('filter-btn-ALL').textContent = `Tất cả (${total})`;
+      document.getElementById('filter-btn-WRONG').textContent = `Câu làm sai / Chưa làm (${wrong + unanswered})`;
+      document.getElementById('filter-btn-CORRECT').textContent = `Câu làm đúng (${correct})`;
+
+      state.reviewFilter = 'ALL';
+      updateFilterButtonStyles();
+      renderReviewList();
+      switchView('RESULT');
+    }
+
+    function setReviewFilter(filterType) {
+      state.reviewFilter = filterType;
+      updateFilterButtonStyles();
+      renderReviewList();
+    }
+
+    function updateFilterButtonStyles() {
+      const filters = ['ALL', 'WRONG', 'CORRECT'];
+      filters.forEach(f => {
+        const btn = document.getElementById(`filter-btn-${f}`);
+        if (f === state.reviewFilter) {
+          if (f === 'ALL') btn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 text-white transition cursor-pointer';
+          if (f === 'WRONG') btn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-rose-600 text-white transition cursor-pointer';
+          if (f === 'CORRECT') btn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 text-white transition cursor-pointer';
+        } else {
+          if (f === 'ALL') btn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer';
+          if (f === 'WRONG') btn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition cursor-pointer';
+          if (f === 'CORRECT') btn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition cursor-pointer';
+        }
+      });
+    }
+
+    function renderReviewList() {
+      const container = document.getElementById('review-list');
+      const filtered = state.questions
+        .map((q, idx) => ({ q, idx, userChoice: state.userAnswers[q.id] }))
+        .filter(item => {
+          if (state.reviewFilter === 'CORRECT') return item.userChoice === item.q.answer;
+          if (state.reviewFilter === 'WRONG') return item.userChoice !== item.q.answer;
+          return true;
+        });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-slate-500">
+            Không có câu hỏi nào trong mục lọc này.
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(({ q, idx, userChoice }) => {
+        const isCorrect = userChoice === q.answer;
+        const isUnanswered = !userChoice;
+        const partObj = PARTS_INFO.find(p => p.id === q.part);
+
+        let statusBadge = '';
+        let cardBorder = 'border-slate-200';
+        if (isCorrect) {
+          statusBadge = `<span class="px-3 py-1 rounded-lg text-xs font-bold bg-emerald-100 text-emerald-800">Làm đúng</span>`;
+          cardBorder = 'border-emerald-200';
+        } else if (isUnanswered) {
+          statusBadge = `<span class="px-3 py-1 rounded-lg text-xs font-bold bg-amber-100 text-amber-800">Chưa trả lời • Đáp án đúng: ${q.answer}</span>`;
+          cardBorder = 'border-amber-200';
+        } else {
+          statusBadge = `<span class="px-3 py-1 rounded-lg text-xs font-bold bg-rose-100 text-rose-800">Làm sai (Chọn ${userChoice}) • Đáp án đúng: ${q.answer}</span>`;
+          cardBorder = 'border-rose-200';
+        }
+
+        const optionsHtml = ['A', 'B', 'C'].map(letter => {
+          let optStyle = 'bg-slate-50 border-slate-200 text-slate-700';
+          let tag = '';
+
+          if (letter === q.answer) {
+            optStyle = 'bg-emerald-50 border-emerald-400 text-emerald-950 font-semibold';
+            tag = `<span class="ml-auto text-xs font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-md shrink-0">Đáp án đúng</span>`;
+          } else if (letter === userChoice && !isCorrect) {
+            optStyle = 'bg-rose-50 border-rose-400 text-rose-950';
+            tag = `<span class="ml-auto text-xs font-bold text-rose-700 bg-rose-100 px-2 py-0.5 rounded-md shrink-0">Bạn đã chọn</span>`;
+          }
+
+          return `
+            <div class="p-3.5 rounded-xl border flex items-start gap-3 text-sm ${optStyle}">
+              <span class="font-bold shrink-0">${letter}.</span>
+              <span class="flex-1 leading-relaxed">${q.options[letter]}</span>
+              ${tag}
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="bg-white rounded-2xl border-2 ${cardBorder} p-5 sm:p-6 shadow-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div class="flex items-center gap-2">
+                <span class="px-3 py-1 rounded-lg bg-slate-800 text-white text-xs font-bold">Câu ${idx + 1}</span>
+                <span class="text-xs text-slate-500 font-medium">${partObj.code} (Câu gốc ${q.originalNumber})</span>
+              </div>
+              ${statusBadge}
+            </div>
+            <p class="font-bold text-slate-900 text-base leading-relaxed mb-4">${q.question}</p>
+            <div class="space-y-2.5">
+              ${optionsHtml}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 11. MODAL XÁC NHẬN TÙY CHỈNH
+    // =========================================================================
+    function openModal(title, message, confirmText, onConfirm) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-message').textContent = message;
+      const confirmBtn = document.getElementById('modal-confirm-btn');
+      confirmBtn.textContent = confirmText;
+      confirmBtn.onclick = onConfirm;
+      document.getElementById('custom-modal').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('custom-modal').classList.add('hidden');
+    }
+
+    // Khởi chạy ứng dụng khi tải xong trang
+    window.addEventListener('DOMContentLoaded', () => {
+      renderDashboard();
+    });
+  </script>
+</body>
+</html>
